@@ -5,80 +5,112 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Jotta Solution, Lda - ERP Empresarial</title>
 <style>
+  :root {
+    --primary: #1d4ed8;
+    --primary-hover: #1e40af;
+    --dark: #0f172a;
+    --dark-light: #1e293b;
+    --success: #059669;
+    --danger: #dc2626;
+    --warning: #d97706;
+    --bg: #f1f5f9;
+    --border: #e2e8f0;
+  }
   * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
-  body { background-color: #f1f5f9; color: #1e293b; font-size: 14px; }
+  body { background: var(--bg); color: #1e293b; }
   .hidden { display: none !important; }
   
   /* Login */
-  #loginScreen { position: fixed; inset: 0; background: #0f172a; display: flex; align-items: center; justify-content: center; z-index: 1000; padding: 16px; }
-  .login-box { background: #fff; border-radius: 12px; box-shadow: 0 20px 25px -5px rgba(0,0,0,0.3); max-width: 400px; width: 100%; padding: 32px; }
-  .login-box h1 { font-size: 22px; color: #0f172a; text-align: center; }
+  #loginScreen {
+    position: fixed; inset: 0; background: var(--dark);
+    display: flex; align-items: center; justify-content: center; z-index: 100; padding: 16px;
+  }
+  .login-box {
+    background: #fff; border-radius: 12px; max-width: 420px; width: 100%; padding: 32px;
+    box-shadow: 0 20px 25px -5px rgba(0,0,0,0.3);
+  }
+  .login-box h1 { font-size: 22px; color: var(--dark); text-align: center; }
   .login-box p.sub { font-size: 12px; color: #64748b; text-align: center; margin-top: 4px; margin-bottom: 24px; }
-  .form-group { margin-bottom: 16px; }
-  .form-group label { display: block; font-size: 13px; font-weight: 600; color: #334155; margin-bottom: 6px; }
-  input, select, textarea { width: 100%; padding: 9px 12px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 13px; outline: none; background: #fff; }
-  input:focus, select:focus { border-color: #2563eb; box-shadow: 0 0 0 2px rgba(37,99,235,0.15); }
-  .btn { padding: 9px 16px; border: none; border-radius: 8px; font-weight: 600; cursor: pointer; font-size: 13px; transition: 0.2s; display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
-  .btn-primary { background: #2563eb; color: #fff; }
-  .btn-primary:hover { background: #1d4ed8; }
-  .btn-success { background: #059669; color: #fff; }
-  .btn-success:hover { background: #047857; }
-  .btn-warning { background: #d97706; color: #fff; }
-  .btn-danger { background: #dc2626; color: #fff; }
-  .btn-dark { background: #1e293b; color: #fff; }
-  .btn-dark:hover { background: #334155; }
-  .btn-sm { padding: 5px 10px; font-size: 12px; }
-  .w-full { width: 100%; }
+  .form-group { margin-bottom: 14px; }
+  .form-group label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 4px; color: #334155; }
+  input, select {
+    width: 100%; padding: 10px 12px; border: 1px solid #cbd5e1; border-radius: 8px;
+    font-size: 14px; outline: none; background: #fff;
+  }
+  input:focus, select:focus { border-color: var(--primary); box-shadow: 0 0 0 2px rgba(29,78,216,0.15); }
+  .btn {
+    padding: 10px 16px; border: none; border-radius: 8px; font-size: 14px; font-weight: 600;
+    cursor: pointer; transition: 0.2s; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  }
+  .btn-primary { background: var(--primary); color: #fff; width: 100%; }
+  .btn-primary:hover { background: var(--primary-hover); }
+  .btn-operator { background: #e2e8f0; color: #1e293b; width: 100%; margin-top: 10px; }
+  .btn-operator:hover { background: #cbd5e1; }
+  .btn-success { background: var(--success); color: #fff; }
+  .btn-warning { background: var(--warning); color: #fff; }
+  .btn-danger { background: var(--danger); color: #fff; }
+  .btn-dark { background: var(--dark-light); color: #fff; }
+  .btn-sm { padding: 6px 10px; font-size: 12px; border-radius: 6px; }
 
   /* Layout */
   #appMain { display: flex; min-height: 100vh; }
-  aside { width: 260px; background: #0f172a; color: #fff; display: flex; flex-direction: column; justify-content: space-between; padding: 16px; flex-shrink: 0; }
-  .brand { border-bottom: 1px solid #1e293b; padding-bottom: 16px; margin-bottom: 16px; }
+  aside {
+    width: 260px; background: var(--dark); color: #fff; padding: 20px 16px;
+    display: flex; flex-direction: column; justify-content: space-between; flex-shrink: 0;
+  }
   .brand h2 { font-size: 18px; color: #60a5fa; }
   .brand p { font-size: 11px; color: #94a3b8; margin-top: 2px; }
-  .badge-cloud { display: inline-block; margin-top: 8px; font-size: 11px; padding: 3px 8px; border-radius: 6px; background: #1e293b; color: #fbbf24; font-weight: 600; }
-  .badge-cloud.online { background: rgba(5,150,105,0.25); color: #34d399; }
-  .badge-cloud.error { background: rgba(220,38,38,0.25); color: #f87171; }
-  
-  nav { display: flex; flex-direction: column; gap: 4px; }
-  .nav-btn { width: 100%; text-align: left; padding: 10px 12px; border-radius: 8px; background: transparent; color: #e2e8f0; border: none; cursor: pointer; font-size: 13px; font-weight: 500; }
-  .nav-btn:hover { background: #1e293b; }
-  .nav-btn.active { background: #2563eb; color: #fff; font-weight: 600; }
+  .badge {
+    display: inline-block; font-size: 11px; padding: 3px 8px; border-radius: 6px;
+    margin-top: 8px; font-weight: 600;
+  }
+  .badge-offline { background: rgba(220,38,38,0.2); color: #fca5a5; }
+  .badge-online { background: rgba(5,150,105,0.25); color: #6ee7b7; }
+  .badge-role { background: rgba(59,130,246,0.25); color: #93c5fd; margin-left: 4px; }
 
-  .aside-footer { border-top: 1px solid #1e293b; padding-top: 12px; margin-top: 20px; display: flex; flex-direction: column; gap: 6px; }
-  .aside-footer .btn { justify-content: flex-start; font-size: 12px; padding: 8px 10px; }
+  nav { margin-top: 20px; display: flex; flex-direction: column; gap: 4px; }
+  .nav-btn {
+    background: transparent; color: #cbd5e1; border: none; text-align: left;
+    padding: 10px 12px; border-radius: 8px; font-size: 14px; cursor: pointer; font-weight: 500;
+  }
+  .nav-btn:hover { background: var(--dark-light); color: #fff; }
+  .nav-btn.active { background: var(--primary); color: #fff; font-weight: 600; }
+
+  .side-footer { border-top: 1px solid #334155; padding-top: 14px; display: flex; flex-direction: column; gap: 6px; }
+  .side-footer button, .side-footer label {
+    width: 100%; text-align: left; padding: 8px 12px; border-radius: 6px; border: none;
+    font-size: 12px; cursor: pointer; color: #fff; background: var(--dark-light); font-weight: 500;
+  }
+  .side-footer button:hover, .side-footer label:hover { background: #334155; }
 
   main { flex: 1; padding: 24px; overflow-y: auto; }
-  .topbar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; margin-bottom: 24px; gap: 12px; }
-  .topbar h1 { font-size: 22px; color: #0f172a; }
+  .topbar { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; margin-bottom: 24px; }
+  .topbar h1 { font-size: 22px; color: var(--dark); }
   .topbar p { font-size: 12px; color: #64748b; }
 
-  /* Cards & Grids */
   .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 16px; margin-bottom: 20px; }
-  .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 16px; margin-bottom: 20px; }
-  .card { background: #fff; border-radius: 12px; padding: 20px; box-shadow: 0 1px 3px rgba(0,0,0,0.06); border: 1px solid #e2e8f0; margin-bottom: 20px; }
-  .card h3 { font-size: 15px; color: #1e293b; margin-bottom: 14px; display: flex; align-items: center; gap: 6px; }
-  .stat-label { font-size: 11px; text-transform: uppercase; font-weight: 700; color: #64748b; letter-spacing: 0.4px; }
-  .stat-val { font-size: 22px; font-weight: 700; color: #0f172a; margin-top: 6px; }
-  .stat-sub { font-size: 11px; color: #64748b; margin-top: 4px; }
+  .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 16px; margin-bottom: 20px; }
+  .card { background: #fff; border-radius: 12px; padding: 20px; border: 1px solid var(--border); box-shadow: 0 1px 3px rgba(0,0,0,0.04); margin-bottom: 20px; }
+  .card h3 { font-size: 15px; margin-bottom: 14px; color: var(--dark); }
+  .kpi-title { font-size: 11px; text-transform: uppercase; color: #64748b; font-weight: 700; }
+  .kpi-val { font-size: 22px; font-weight: 700; color: var(--dark); margin-top: 6px; }
+  .kpi-sub { font-size: 11px; color: #64748b; margin-top: 4px; }
 
-  .form-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; align-items: end; }
-  
-  /* Tables */
-  .table-wrap { overflow-x: auto; }
-  table { width: 100%; border-collapse: collapse; font-size: 13px; text-align: left; }
-  th { background: #f8fafc; color: #475569; font-weight: 600; padding: 10px; border-bottom: 2px solid #e2e8f0; }
-  td { padding: 10px; border-bottom: 1px solid #f1f5f9; }
+  .form-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin-bottom: 10px; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th { background: #f8fafc; text-align: left; padding: 10px; border-bottom: 2px solid var(--border); color: #475569; }
+  td { padding: 10px; border-bottom: 1px solid var(--border); }
   .text-right { text-align: right; }
-  .text-green { color: #059669; font-weight: 600; }
-  .text-red { color: #dc2626; font-weight: 600; }
-  .text-blue { color: #2563eb; font-weight: 600; }
-
-  .alert-item { padding: 10px 12px; background: #fffbeb; border-left: 4px solid #f59e0b; border-radius: 6px; margin-bottom: 8px; font-size: 13px; }
+  .text-green { color: var(--success); font-weight: 600; }
+  .text-red { color: var(--danger); font-weight: 600; }
+  .alert-item { padding: 10px 12px; background: #fffbeb; border-left: 4px solid var(--warning); border-radius: 6px; margin-bottom: 8px; font-size: 13px; }
 
   /* Modals */
-  .modal-bg { position: fixed; inset: 0; background: rgba(15,23,42,0.65); display: flex; align-items: center; justify-content: center; z-index: 900; padding: 16px; }
-  .modal-box { background: #fff; border-radius: 12px; max-width: 560px; width: 100%; padding: 24px; box-shadow: 0 20px 25px -5px rgba(0,0,0,0.25); max-height: 90vh; overflow-y: auto; }
+  .modal-bg {
+    position: fixed; inset: 0; background: rgba(15,23,42,0.65);
+    display: flex; align-items: center; justify-content: center; z-index: 200; padding: 16px;
+  }
+  .modal-card { background: #fff; border-radius: 12px; max-width: 560px; width: 100%; padding: 24px; }
 
   @media (max-width: 768px) {
     #appMain { flex-direction: column; }
@@ -87,8 +119,7 @@
   @media print {
     .no-print { display: none !important; }
     body { background: #fff; }
-    main { padding: 0; }
-    .card { box-shadow: none; border: 1px solid #ccc; }
+    .card { border: none; box-shadow: none; }
   }
 </style>
 </head>
@@ -98,20 +129,25 @@
 <div id="loginScreen">
   <div class="login-box">
     <h1>Jotta Solution, Lda</h1>
-    <p class="sub">NUIT: 402047054 | Sistema de Gestão Empresarial</p>
-    <form onsubmit="fazerLogin(event)">
+    <p class="sub">NUIT: 402047054 | ERP Empresarial Integrado</p>
+    <form onsubmit="fazerLoginAdmin(event)">
       <div class="form-group">
-        <label>Utilizador</label>
+        <label>Utilizador (Administrador)</label>
         <input type="text" id="loginUser" value="admin" required>
       </div>
       <div class="form-group">
-        <label>Senha</label>
-        <input type="password" id="loginPass" placeholder="Digite a senha..." required>
+        <label>Senha de Administrador</label>
+        <input type="password" id="loginPass" placeholder="••••••••" required>
       </div>
-      <p id="loginErro" class="text-red hidden" style="font-size:12px; margin-bottom:12px;">Utilizador ou senha incorretos!</p>
-      <button type="submit" class="btn btn-primary w-full">Entrar no Sistema</button>
+      <p id="loginErro" class="text-red hidden" style="font-size:12px; margin-bottom:10px;">Utilizador ou senha incorretos!</p>
+      <button type="submit" class="btn btn-primary">🔐 Entrar como Administrador</button>
     </form>
-    <p style="text-align:center; font-size:11px; color:#94a3b8; margin-top:16px;">Acesso padrão: <b>admin</b> / <b>jotta2026</b></p>
+    <div style="border-top:1px solid #e2e8f0; margin:16px 0; padding-top:14px;">
+      <button type="button" onclick="entrarOperador()" class="btn btn-operator">👷 Entrar como Operador (Equipa)</button>
+      <p style="font-size:11px; color:#64748b; text-align:center; margin-top:8px;">
+        Operadores podem registar dados, mas alterações críticas e aprovações exigem a senha do Administrador.
+      </p>
+    </div>
   </div>
 </div>
 
@@ -122,7 +158,10 @@
       <div class="brand">
         <h2>Jotta Solution, Lda</h2>
         <p>NUIT: 402047054 | ERP Completo</p>
-        <div id="statusNuvem" class="badge-cloud">● A ligar à Nuvem...</div>
+        <div>
+          <span id="statusNuvem" class="badge badge-offline">● Modo Local</span>
+          <span id="badgePerfil" class="badge badge-role">Admin</span>
+        </div>
       </div>
       <nav>
         <button class="nav-btn active" onclick="mudarAba('dashboard', this)">📊 Painel Geral</button>
@@ -134,49 +173,46 @@
       </nav>
     </div>
 
-    <div class="aside-footer">
-      <button class="btn btn-success w-full" onclick="abrirModalNuvem()">☁️ Configurar Nuvem</button>
-      <button class="btn btn-dark w-full" onclick="alterarSenha()">🔑 Alterar Senha</button>
-      <button class="btn btn-dark w-full" onclick="exportarBackup()">💾 Guardar Backup (JSON)</button>
-      <label class="btn btn-dark w-full" style="cursor:pointer;">
-        📂 Restaurar Backup
-        <input type="file" accept=".json" onchange="importarBackup(event)" class="hidden">
-      </label>
-      <button class="btn btn-danger w-full" onclick="sairSistema()" style="margin-top:6px;">🚪 Terminar Sessão</button>
+    <div class="side-footer">
+      <button style="background:#059669;" onclick="exigirAdmin(() => abrirModalNuvem())">☁️ Configurar Nuvem</button>
+      <button onclick="exigirAdmin(() => alterarSenha())">🔑 Alterar Senha Admin</button>
+      <button onclick="exportarBackup()">💾 Guardar Backup (JSON)</button>
+      <label>📂 Restaurar Backup <input type="file" accept=".json" onchange="exigirAdmin(() => importarBackup(event))" class="hidden"></label>
+      <button style="background:#dc2626;" onclick="sairSistema()">🚪 Terminar Sessão</button>
     </div>
   </aside>
 
   <main>
     <div class="topbar no-print">
       <div>
-        <h1 id="tituloAba">Painel Geral da Empresa</h1>
+        <h1>Painel Geral da Empresa</h1>
         <p>Jotta Solution, Lda | jottasolution3@gmail.com | Tel: 848866254 / 879026513</p>
       </div>
       <div style="display:flex; gap:8px;">
-        <button id="btnSyncAgora" class="btn btn-success" onclick="sincronizarManual()">🔄 Sincronizar Agora</button>
-        <button class="btn btn-primary" onclick="window.print()">🖨️ Imprimir Página</button>
+        <button onclick="sincronizarNuvem(true)" class="btn btn-success">🔄 Sincronizar Agora</button>
+        <button onclick="window.print()" class="btn btn-primary" style="width:auto;">🖨️ Imprimir Página</button>
       </div>
     </div>
 
     <!-- ABA 1: DASHBOARD -->
     <section id="aba-dashboard" class="aba-conteudo">
       <div class="grid-4">
-        <div class="card" style="margin-bottom:0;">
-          <div class="stat-label">Saldo Total Bancos</div>
-          <div id="dashSaldoTotal" class="stat-val">0,00 MT</div>
+        <div class="card">
+          <div class="kpi-title">Saldo Total Bancos</div>
+          <div class="kpi-val" id="dashSaldoTotal">0,00 MT</div>
         </div>
-        <div class="card" style="margin-bottom:0; border-color:#93c5fd;">
-          <div class="stat-label" style="color:#2563eb;">Moza Banco (Principal)</div>
-          <div id="dashMoza" class="stat-val" style="color:#1d4ed8;">0,00 MT</div>
-          <div class="stat-sub">NIB: 003400004967592210189</div>
+        <div class="card" style="border-color:#93c5fd;">
+          <div class="kpi-title" style="color:#1d4ed8;">Moza Banco (Principal)</div>
+          <div class="kpi-val" style="color:#1e40af;" id="dashMoza">0,00 MT</div>
+          <div class="kpi-sub">NIB: 003400004967592210189</div>
         </div>
-        <div class="card" style="margin-bottom:0;">
-          <div class="stat-label">Obras em Curso</div>
-          <div id="dashObras" class="stat-val">0</div>
+        <div class="card">
+          <div class="kpi-title">Obras em Curso</div>
+          <div class="kpi-val" id="dashObras">0</div>
         </div>
-        <div class="card" style="margin-bottom:0;">
-          <div class="stat-label">Trabalhadores Ativos</div>
-          <div id="dashTrabalhadores" class="stat-val">0</div>
+        <div class="card">
+          <div class="kpi-title">Trabalhadores Ativos</div>
+          <div class="kpi-val" id="dashTrabalhadores">0</div>
         </div>
       </div>
 
@@ -187,11 +223,9 @@
 
       <div class="card">
         <h3>💳 Últimos Movimentos Bancários</h3>
-        <div class="table-wrap">
+        <div style="overflow-x:auto;">
           <table>
-            <thead>
-              <tr><th>Data</th><th>Conta</th><th>Tipo</th><th>Descrição</th><th class="text-right">Valor</th></tr>
-            </thead>
+            <thead><tr><th>Data</th><th>Conta</th><th>Tipo</th><th>Descrição</th><th class="text-right">Valor</th></tr></thead>
             <tbody id="tabelaDashMovimentos"></tbody>
           </table>
         </div>
@@ -201,70 +235,62 @@
     <!-- ABA 2: PROJETOS E OBRAS -->
     <section id="aba-obras" class="aba-conteudo hidden">
       <div class="card">
-        <h3>➕ Registar Nova Obra / Projeto</h3>
-        <form onsubmit="addObra(event)" class="form-row">
-          <div><label class="stat-label">Nome da Obra</label><input id="obraNome" placeholder="Ex: Construção Vivenda Matola" required></div>
-          <div><label class="stat-label">Cliente</label><input id="obraCliente" placeholder="Nome do Cliente" required></div>
-          <div><label class="stat-label">Orçamento (MT)</label><input id="obraOrcamento" type="number" step="0.01" placeholder="0.00" required></div>
-          <button type="submit" class="btn btn-primary">Registar Obra</button>
+        <h3>➕ Nova Obra / Projeto</h3>
+        <form onsubmit="addObra(event)">
+          <div class="form-row">
+            <input id="obraNome" placeholder="Nome da Obra / Serviço" required>
+            <input id="obraCliente" placeholder="Nome do Cliente" required>
+            <input id="obraOrcamento" type="number" step="0.01" placeholder="Orçamento Previsto (MT)" required>
+            <button type="submit" class="btn btn-primary">Registar Obra</button>
+          </div>
         </form>
       </div>
-      <div class="card">
-        <h3>🏗️ Carteira de Obras e Custos Reais</h3>
-        <div class="table-wrap">
-          <table>
-            <thead>
-              <tr><th>Obra</th><th>Cliente</th><th class="text-right">Orçamento</th><th class="text-right">Gasto Materiais</th><th class="text-right">Lucro Estimado</th><th>Estado</th><th>Ação</th></tr>
-            </thead>
-            <tbody id="tabelaObras"></tbody>
-          </table>
-        </div>
+      <div class="card" style="overflow-x:auto;">
+        <table>
+          <thead><tr><th>Obra</th><th>Cliente</th><th class="text-right">Orçamento</th><th class="text-right">Gasto Materiais</th><th class="text-right">Lucro Estimado</th><th>Estado</th></tr></thead>
+          <tbody id="tabelaObras"></tbody>
+        </table>
       </div>
     </section>
 
     <!-- ABA 3: STOCK E MATERIAIS -->
     <section id="aba-stock" class="aba-conteudo hidden">
       <div class="grid-2">
-        <div class="card" style="margin-bottom:0;">
+        <div class="card">
           <h3>📦 Cadastrar Material no Armazém</h3>
-          <form onsubmit="addMaterial(event)" style="display:flex; flex-direction:column; gap:10px;">
-            <input id="matNome" placeholder="Nome do Material (ex: Cimento 42.5, Cabo UTP)" required>
+          <form onsubmit="addMaterial(event)">
+            <div class="form-group"><input id="matNome" placeholder="Nome do Material (ex: Cabo UTP, Cimento)" required></div>
             <div class="form-row">
-              <input id="matUnidade" placeholder="Unid (un, m, kg)" required>
+              <input id="matUnidade" placeholder="Unid (m, un, kg)" required>
               <input id="matPreco" type="number" step="0.01" placeholder="Preço Unit (MT)" required>
               <input id="matQtd" type="number" step="0.01" placeholder="Qtd Inicial" required>
             </div>
-            <button type="submit" class="btn btn-primary w-full">Adicionar ao Stock</button>
+            <button type="submit" class="btn btn-primary">Adicionar ao Stock</button>
           </form>
         </div>
 
-        <div class="card" style="margin-bottom:0;">
+        <div class="card">
           <h3>🚚 Registar Entrada ou Saída para Obra</h3>
-          <form onsubmit="movimentarStock(event)" style="display:flex; flex-direction:column; gap:10px;">
-            <select id="movMatId" required></select>
+          <form onsubmit="movimentarStock(event)">
+            <div class="form-group"><select id="movMatId" required></select></div>
             <div class="form-row">
               <select id="movTipo">
-                <option value="SAIDA">Saída para Obra (-)</option>
-                <option value="ENTRADA">Entrada Compra (+)</option>
+                <option value="SAIDA">Saída para Obra</option>
+                <option value="ENTRADA">Entrada (Compra)</option>
               </select>
               <input id="movQtd" type="number" step="0.01" placeholder="Quantidade" required>
             </div>
-            <select id="movObraId"><option value="">-- Selecione a Obra (se Saída) --</option></select>
-            <button type="submit" class="btn btn-success w-full">Confirmar Movimento</button>
+            <div class="form-group"><select id="movObraId"><option value="">-- Selecione a Obra (se Saída) --</option></select></div>
+            <button type="submit" class="btn btn-success" style="width:100%;">Confirmar Movimento</button>
           </form>
         </div>
       </div>
 
-      <div class="card">
-        <h3>📋 Inventário Atual do Armazém</h3>
-        <div class="table-wrap">
-          <table>
-            <thead>
-              <tr><th>Material</th><th>Unid.</th><th class="text-right">Preço Unit.</th><th class="text-right">Stock Atual</th><th class="text-right">Valor em Stock</th></tr>
-            </thead>
-            <tbody id="tabelaStock"></tbody>
-          </table>
-        </div>
+      <div class="card" style="overflow-x:auto;">
+        <table>
+          <thead><tr><th>Material</th><th>Unid.</th><th class="text-right">Preço Unit.</th><th class="text-right">Stock Atual</th><th class="text-right">Valor em Stock</th></tr></thead>
+          <tbody id="tabelaStock"></tbody>
+        </table>
       </div>
     </section>
 
@@ -272,145 +298,132 @@
     <section id="aba-faturacao" class="aba-conteudo hidden">
       <div class="card">
         <h3>🧾 Emitir Documento (Fatura / Cotação / Compra)</h3>
-        <form onsubmit="addDocumento(event)" class="form-row">
-          <div>
-            <label class="stat-label">Tipo</label>
+        <form onsubmit="addDocumento(event)">
+          <div class="form-row">
             <select id="docTipo">
               <option value="FATURA">Fatura (Venda)</option>
               <option value="COTACAO">Cotação</option>
               <option value="COMPRA">Fatura Fornecedor (Compra)</option>
             </select>
-          </div>
-          <div><label class="stat-label">Cliente / Fornecedor</label><input id="docEntidade" placeholder="Nome" required></div>
-          <div><label class="stat-label">Descrição do Serviço/Material</label><input id="docDesc" placeholder="Descrição" required></div>
-          <div><label class="stat-label">Valor Base (MT)</label><input id="docValor" type="number" step="0.01" placeholder="0.00" required></div>
-          <div>
-            <label class="stat-label">Regime IVA</label>
+            <input id="docEntidade" placeholder="Cliente / Fornecedor" required>
+            <input id="docDesc" placeholder="Descrição do Serviço/Produto" required>
+            <input id="docValor" type="number" step="0.01" placeholder="Valor Base (MT)" required>
             <select id="docIva">
               <option value="16">Com IVA (16%)</option>
               <option value="0">Isento (0%)</option>
             </select>
           </div>
-          <button type="submit" class="btn btn-primary">Emitir</button>
+          <button type="submit" class="btn btn-primary">Emitir e Gravar Documento (Requer Admin)</button>
         </form>
       </div>
-
-      <div class="card">
-        <h3>📑 Documentos Emitidos</h3>
-        <div class="table-wrap">
-          <table>
-            <thead>
-              <tr><th>Nº Doc</th><th>Tipo</th><th>Entidade</th><th>Descrição</th><th class="text-right">Subtotal</th><th class="text-right">IVA</th><th class="text-right">Total</th><th>Estado / Ação</th></tr>
-            </thead>
-            <tbody id="tabelaDocs"></tbody>
-          </table>
-        </div>
+      <div class="card" style="overflow-x:auto;">
+        <table>
+          <thead><tr><th>Nº Doc</th><th>Tipo</th><th>Entidade</th><th>Descrição</th><th class="text-right">Subtotal</th><th class="text-right">IVA</th><th class="text-right">Total</th><th>Estado / Ação</th></tr></thead>
+          <tbody id="tabelaDocs"></tbody>
+        </table>
       </div>
     </section>
 
     <!-- ABA 5: BANCOS, INSS E FINANÇAS -->
     <section id="aba-bancos" class="aba-conteudo hidden">
-      <div id="cardsBancos" class="grid-4"></div>
-
+      <div class="grid-4" id="cardsBancos"></div>
       <div class="grid-2">
-        <div class="card" style="margin-bottom:0;">
+        <div class="card">
           <h3>💸 Registar Movimento Bancário</h3>
-          <form onsubmit="addTransacao(event)" style="display:flex; flex-direction:column; gap:10px;">
-            <select id="txBanco" required></select>
+          <form onsubmit="addTransacao(event)">
+            <div class="form-group"><select id="txBanco" required></select></div>
             <div class="form-row">
               <select id="txTipo">
-                <option value="RECEITA">Entrada / Depósito (+)</option>
-                <option value="DESPESA">Saída / Pagamento (-)</option>
+                <option value="RECEITA">Entrada (+)</option>
+                <option value="DESPESA">Saída (-)</option>
               </select>
               <input id="txValor" type="number" step="0.01" placeholder="Valor (MT)" required>
             </div>
-            <input id="txDesc" placeholder="Descrição (ex: Pagamento Cliente, Combustível)" required>
-            <button type="submit" class="btn btn-primary w-full">Lançar no Banco</button>
+            <div class="form-group"><input id="txDesc" placeholder="Descrição (ex: Pagamento Cliente, Combustível)" required></div>
+            <button type="submit" class="btn btn-primary">Lançar no Banco (Requer Admin)</button>
           </form>
         </div>
 
-        <div class="card" style="margin-bottom:0;">
-          <h3>🏛️ Agendar Obrigação (INSS / Finanças)</h3>
-          <form onsubmit="addObrigacao(event)" style="display:flex; flex-direction:column; gap:10px;">
-            <select id="obTipo">
-              <option value="INSS">INSS (Segurança Social - até dia 10)</option>
-              <option value="Finanças - IRPS">Finanças - IRPS (até dia 20)</option>
-              <option value="Finanças - IVA">Finanças - IVA (até dia 31)</option>
-              <option value="Finanças - IRPC">Finanças - IRPC</option>
-            </select>
+        <div class="card">
+          <h3>🏛️ Obrigações Fiscais (INSS / Finanças)</h3>
+          <form onsubmit="addObrigacao(event)">
             <div class="form-row">
+              <select id="obTipo">
+                <option value="INSS">INSS (Segurança Social)</option>
+                <option value="IRPS">Finanças - IRPS</option>
+                <option value="IVA">Finanças - IVA</option>
+                <option value="IRPC">Finanças - IRPC</option>
+              </select>
               <input id="obMes" type="month" required>
-              <input id="obValor" type="number" step="0.01" placeholder="Valor (MT)" required>
             </div>
-            <input id="obVenc" type="date" required>
-            <button type="submit" class="btn btn-warning w-full">Agendar Obrigação</button>
+            <div class="form-row">
+              <input id="obValor" type="number" step="0.01" placeholder="Valor a Pagar (MT)" required>
+              <input id="obVenc" type="date" required>
+            </div>
+            <button type="submit" class="btn btn-warning" style="width:100%;">Agendar Obrigação</button>
           </form>
         </div>
       </div>
 
-      <div class="card">
+      <div class="card" style="overflow-x:auto;">
         <h3>📋 Mapa de Pagamentos ao INSS e Finanças</h3>
-        <div class="table-wrap">
-          <table>
-            <thead>
-              <tr><th>Entidade / Imposto</th><th>Mês Ref.</th><th>Vencimento</th><th class="text-right">Valor</th><th>Estado / Liquidação</th></tr>
-            </thead>
-            <tbody id="tabelaObrigacoes"></tbody>
-          </table>
-        </div>
+        <table>
+          <thead><tr><th>Entidade</th><th>Mês Ref.</th><th>Vencimento</th><th class="text-right">Valor</th><th>Estado / Liquidação</th></tr></thead>
+          <tbody id="tabelaObrigacoes"></tbody>
+        </table>
       </div>
     </section>
 
     <!-- ABA 6: RH, PONTO E SALÁRIOS -->
     <section id="aba-rh" class="aba-conteudo hidden">
       <div class="grid-2">
-        <div class="card" style="margin-bottom:0;">
+        <div class="card">
           <h3>👷 Cadastrar Trabalhador</h3>
-          <form onsubmit="addTrabalhador(event)" style="display:flex; flex-direction:column; gap:10px;">
+          <form onsubmit="addTrabalhador(event)">
             <div class="form-row">
               <input id="trabNome" placeholder="Nome Completo" required>
-              <input id="trabCargo" placeholder="Cargo (ex: Eletricista, Pedreiro)" required>
+              <input id="trabCargo" placeholder="Cargo / Função" required>
             </div>
             <div class="form-row">
               <input id="trabSalario" type="number" step="0.01" placeholder="Salário Base (MT)" required>
               <input id="trabNuit" placeholder="NUIT">
               <input id="trabInss" placeholder="Nº INSS">
             </div>
-            <input id="trabNib" placeholder="NIB / Conta Bancária do Trabalhador">
-            <button type="submit" class="btn btn-primary w-full">Guardar Trabalhador</button>
+            <div class="form-group"><input id="trabNib" placeholder="NIB / Conta Bancária do Trabalhador"></div>
+            <button type="submit" class="btn btn-primary">Guardar Trabalhador</button>
           </form>
         </div>
 
-        <div class="card" style="margin-bottom:0;">
+        <div class="card">
           <h3>⏱️ Registo Diário de Ponto / Faltas</h3>
-          <form onsubmit="addPonto(event)" style="display:flex; flex-direction:column; gap:10px;">
-            <select id="pontoTrabId" required></select>
+          <form onsubmit="addPonto(event)">
+            <div class="form-group"><select id="pontoTrabId" required></select></div>
             <div class="form-row">
               <input id="pontoData" type="date" required>
               <input id="pontoAtraso" type="number" placeholder="Minutos Atraso" value="0">
               <input id="pontoExtras" type="number" step="0.5" placeholder="Horas Extras" value="0">
             </div>
-            <label style="display:flex; align-items:center; gap:8px; font-size:13px; cursor:pointer;">
-              <input type="checkbox" id="pontoFalta" style="width:auto;"> Marcar Falta Injustificada no Dia
-            </label>
-            <button type="submit" class="btn btn-dark w-full">Registar Assiduidade</button>
+            <div class="form-group">
+              <label style="display:flex; align-items:center; gap:8px; font-weight:normal; cursor:pointer;">
+                <input type="checkbox" id="pontoFalta" style="width:auto;"> Marcar Falta Injustificada no Dia
+              </label>
+            </div>
+            <button type="submit" class="btn btn-dark" style="width:100%;">Registar Assiduidade</button>
           </form>
         </div>
       </div>
 
       <div class="card">
-        <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px; margin-bottom:14px;">
-          <h3 style="margin-bottom:0;">💵 Processamento Salarial Mensal (INSS 3%+4% & IRPS)</h3>
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:14px;">
+          <h3 style="margin:0;">💵 Processamento Salarial Mensal (INSS 3% + IRPS)</h3>
           <div style="display:flex; gap:8px;">
             <input type="month" id="mesFolha" style="width:auto;">
-            <button class="btn btn-success" onclick="processarFolha()">Calcular Folha</button>
+            <button onclick="exigirAdmin(() => processarFolha())" class="btn btn-success">Calcular Folha (Requer Admin)</button>
           </div>
         </div>
-        <div class="table-wrap">
+        <div style="overflow-x:auto;">
           <table>
-            <thead>
-              <tr><th>Trabalhador</th><th class="text-right">Base</th><th class="text-right">Extras</th><th class="text-right">Desc. Faltas</th><th class="text-right">INSS (3%)</th><th class="text-right">IRPS</th><th class="text-right">Líquido</th><th>Recibo</th></tr>
-            </thead>
+            <thead><tr><th>Trabalhador</th><th class="text-right">Base</th><th class="text-right">Extras</th><th class="text-right">Desc. Faltas</th><th class="text-right">INSS (3%)</th><th class="text-right">IRPS</th><th class="text-right">Líquido</th><th>Recibo</th></tr></thead>
             <tbody id="tabelaFolha"></tbody>
           </table>
         </div>
@@ -419,60 +432,59 @@
   </main>
 </div>
 
-<!-- MODAL CONFIGURAR NUVEM -->
+<!-- MODAL NUVEM -->
 <div id="modalNuvem" class="modal-bg hidden">
-  <div class="modal-box">
-    <h3 style="font-size:18px; margin-bottom:8px;">☁️ Sincronização na Nuvem (Supabase)</h3>
-    <p style="font-size:12px; color:#64748b; margin-bottom:16px;">A ligação ao seu projeto <b>JottaSolution</b> já está pré-configurada abaixo.</p>
+  <div class="modal-card">
+    <h3 style="margin-bottom:8px;">☁️ Sincronização na Nuvem (Supabase)</h3>
+    <p style="font-size:12px; color:#64748b; margin-bottom:16px;">Configuração ligada ao seu projeto JottaSolution.</p>
     <div class="form-group">
       <label>Project URL</label>
-      <input type="text" id="cfgSupaUrl">
+      <input id="cfgSupaUrl" placeholder="https://oaslwiqvaqiupmdxmpwg.supabase.co">
     </div>
     <div class="form-group">
-      <label>API Key (anon public)</label>
-      <input type="text" id="cfgSupaKey">
+      <label>API Key (anon / public)</label>
+      <input id="cfgSupaKey" placeholder="Cole a chave aqui...">
     </div>
-    <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:20px;">
-      <button class="btn btn-dark" onclick="fecharModalNuvem()">Cancelar</button>
-      <button class="btn btn-success" onclick="guardarConfigNuvem()">Guardar e Sincronizar</button>
+    <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:16px;">
+      <button onclick="fecharModalNuvem()" class="btn btn-operator" style="width:auto; margin:0;">Cancelar</button>
+      <button onclick="guardarConfigNuvem()" class="btn btn-success">Guardar e Sincronizar</button>
     </div>
   </div>
 </div>
 
-<!-- MODAL RECIBO INDIVIDUAL DE SALÁRIO -->
+<!-- MODAL RECIBO -->
 <div id="modalRecibo" class="modal-bg hidden">
-  <div class="modal-box" style="max-width:650px;">
-    <div id="areaImpressaoRecibo" style="border:1px solid #cbd5e1; padding:20px; border-radius:8px;">
-      <div style="display:flex; justify-content:space-between; border-bottom:2px solid #0f172a; padding-bottom:12px; margin-bottom:16px;">
-        <div>
-          <strong style="font-size:16px;">JOTTA SOLUTION, LDA</strong><br>
-          <span style="font-size:11px; color:#475569;">NUIT: 402047054 | Maputo / Matola, Moçambique<br>Email: jottasolution3@gmail.com | Tel: 848866254 / 879026513</span>
-        </div>
-        <div style="text-align:right;">
-          <strong style="font-size:14px; color:#2563eb;">RECIBO DE VENCIMENTO</strong><br>
-          <span id="recMes" style="font-size:12px; font-weight:600;"></span>
-        </div>
+  <div class="modal-card" style="max-width:650px;">
+    <div style="display:flex; justify-content:space-between; border-bottom:1px solid #cbd5e1; padding-bottom:12px; margin-bottom:14px;">
+      <div>
+        <h2 style="font-size:18px;">JOTTA SOLUTION, LDA</h2>
+        <p style="font-size:11px; color:#475569;">NUIT: 402047054 | Maputo / Matola, Moçambique</p>
+        <p style="font-size:11px; color:#475569;">Email: jottasolution3@gmail.com | Tel: 848866254 / 879026513</p>
       </div>
-      <div id="recDetalhes"></div>
-      <div style="display:grid; grid-template-columns:1fr 1fr; gap:30px; margin-top:40px; text-align:center; font-size:12px;">
-        <div style="border-top:1px solid #64748b; padding-top:6px;">A Administração (Jotta Solution, Lda)</div>
-        <div style="border-top:1px solid #64748b; padding-top:6px;">Assinatura do Trabalhador</div>
+      <div style="text-align:right;">
+        <span style="background:#0f172a; color:#fff; font-size:11px; padding:4px 8px; border-radius:4px; font-weight:700;">RECIBO DE VENCIMENTO</span>
+        <p id="recMes" style="font-size:13px; font-weight:700; margin-top:6px;"></p>
       </div>
     </div>
-    <div class="no-print" style="display:flex; justify-content:flex-end; gap:8px; margin-top:16px;">
-      <button class="btn btn-dark" onclick="fecharModalRecibo()">Fechar</button>
-      <button class="btn btn-primary" onclick="imprimirRecibo()">🖨️ Imprimir Recibo</button>
+    <div id="recDetalhes" style="font-size:13px;"></div>
+    <div style="display:grid; grid-template-columns:1fr 1fr; gap:32px; margin-top:40px; text-align:center; font-size:12px;">
+      <div style="border-top:1px solid #94a3b8; padding-top:6px;">A Administração (Jotta Solution, Lda)</div>
+      <div style="border-top:1px solid #94a3b8; padding-top:6px;">Assinatura do Trabalhador</div>
+    </div>
+    <div class="no-print" style="display:flex; justify-content:flex-end; gap:8px; margin-top:20px; border-top:1px solid #e2e8f0; padding-top:12px;">
+      <button onclick="document.getElementById('modalRecibo').classList.add('hidden')" class="btn btn-operator" style="width:auto; margin:0;">Fechar</button>
+      <button onclick="window.print()" class="btn btn-primary" style="width:auto;">🖨️ Imprimir Recibo</button>
     </div>
   </div>
 </div>
 
 <script>
-const SUPA_DEFAULT_URL = "https://oaslwiqvaqiupmdxmpwg.supabase.co";
-const SUPA_DEFAULT_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im9hc2x3aXF2YXFpdXBtZHhtcHdnIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc0ODk3MjMsImV4cCI6MjExMzA2NTcyM30.Nc5KgZcTYjE8g8oj_E3CqROudnJsFig1OrQshNTSbps";
+const DEFAULT_URL = 'https://oaslwiqvaqiupmdxmpwg.supabase.co';
+const DEFAULT_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im9hc2x3aXF2YXFpdXBtZHhtcHdnIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc0ODk3MjMsImV4cCI6MjExMzA2NTcyM30.Nc5KgZcTYjE8g8oj_E3CqROudnJsFig1OrQshNTSbps';
 
-const DEFAULT_DB = {
+let db = JSON.parse(localStorage.getItem('jotta_erp_db')) || {
   auth: { user: 'admin', pass: 'jotta2026' },
-  cloud: { url: SUPA_DEFAULT_URL, key: SUPA_DEFAULT_KEY },
+  cloud: { url: DEFAULT_URL, key: DEFAULT_KEY },
   bancos: [
     { id: 1, nome: 'Moza Banco (Principal)', nib: '003400004967592210189', saldo: 0 },
     { id: 2, nome: 'BCI', nib: '', saldo: 0 },
@@ -492,71 +504,85 @@ const DEFAULT_DB = {
   folhas: []
 };
 
-let db = JSON.parse(localStorage.getItem('jotta_erp_v4')) || DEFAULT_DB;
-if (!db.cloud || !db.cloud.key) {
-  db.cloud = { url: SUPA_DEFAULT_URL, key: SUPA_DEFAULT_KEY };
-}
+if (!db.cloud || !db.cloud.url) db.cloud = { url: DEFAULT_URL, key: DEFAULT_KEY };
+
+let perfilAtual = sessionStorage.getItem('jotta_perfil') || '';
 
 const fmt = (v) => Number(v || 0).toLocaleString('pt-MZ', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' MT';
 
 function salvarLocal(autoSync = true) {
-  localStorage.setItem('jotta_erp_v4', JSON.stringify(db));
+  localStorage.setItem('jotta_erp_db', JSON.stringify(db));
   renderTudo();
-  if (autoSync && db.cloud && db.cloud.url && db.cloud.key) {
-    enviarParaNuvem(false);
-  }
+  if (autoSync && db.cloud.url && db.cloud.key) sincronizarNuvem(false);
 }
 
-// LOGIN
-function fazerLogin(e) {
+// CONTROLO DE ACESSO E RESTRIÇÃO
+function fazerLoginAdmin(e) {
   e.preventDefault();
   const u = document.getElementById('loginUser').value.trim();
   const p = document.getElementById('loginPass').value;
   if (u === db.auth.user && p === db.auth.pass) {
-    sessionStorage.setItem('jotta_logado_v4', '1');
-    document.getElementById('loginScreen').classList.add('hidden');
-    document.getElementById('appMain').classList.remove('hidden');
-    iniciarApp();
+    perfilAtual = 'ADMIN';
+    sessionStorage.setItem('jotta_perfil', 'ADMIN');
+    abrirSistema();
   } else {
     document.getElementById('loginErro').classList.remove('hidden');
   }
 }
 
+function entrarOperador() {
+  perfilAtual = 'OPERADOR';
+  sessionStorage.setItem('jotta_perfil', 'OPERADOR');
+  abrirSistema();
+}
+
+function abrirSistema() {
+  document.getElementById('loginScreen').classList.add('hidden');
+  document.getElementById('appMain').classList.remove('hidden');
+  const badge = document.getElementById('badgePerfil');
+  badge.textContent = perfilAtual === 'ADMIN' ? '🔑 Administrador' : '👷 Operador (Restrito)';
+  iniciarApp();
+}
+
+function exigirAdmin(acao) {
+  if (perfilAtual === 'ADMIN') {
+    acao();
+    return;
+  }
+  const senha = prompt('🔒 AÇÃO RESTRITA AO ADMINISTRADOR.\nDigite a senha de Administrador para autorizar e gravar:');
+  if (senha === null) return;
+  if (senha === db.auth.pass) {
+    acao();
+  } else {
+    alert('❌ Senha de Administrador incorreta! Operação bloqueada.');
+  }
+}
+
 function sairSistema() {
-  sessionStorage.removeItem('jotta_logado_v4');
+  sessionStorage.removeItem('jotta_perfil');
   location.reload();
 }
 
 function alterarSenha() {
-  const nova = prompt('Digite a nova senha de acesso (mínimo 4 caracteres):');
-  if (nova && nova.trim().length >= 4) {
-    db.auth.pass = nova.trim();
+  const nova = prompt('Digite a nova senha de Administrador (mínimo 4 caracteres):');
+  if (nova && nova.length >= 4) {
+    db.auth.pass = nova;
     salvarLocal();
-    alert('Senha alterada com sucesso!');
+    alert('✅ Senha de Administrador alterada com sucesso!');
   }
 }
 
-// NAVEGAÇÃO
 function mudarAba(aba, btn) {
   document.querySelectorAll('.aba-conteudo').forEach(el => el.classList.add('hidden'));
   document.getElementById('aba-' + aba).classList.remove('hidden');
   document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
   if (btn) btn.classList.add('active');
-  const titulos = {
-    dashboard: 'Painel Geral da Empresa',
-    obras: 'Gestão de Projetos e Obras',
-    stock: 'Controlo de Stock e Materiais',
-    faturacao: 'Faturação, Compras e Vendas',
-    bancos: 'Contas Bancárias, INSS e Finanças',
-    rh: 'Recursos Humanos, Ponto e Salários'
-  };
-  document.getElementById('tituloAba').textContent = titulos[aba] || 'JottaERP';
 }
 
-// NUVEM SUPABASE
+// SINCRONIZAÇÃO NUVEM SUPABASE
 function abrirModalNuvem() {
-  document.getElementById('cfgSupaUrl').value = db.cloud.url || SUPA_DEFAULT_URL;
-  document.getElementById('cfgSupaKey').value = db.cloud.key || SUPA_DEFAULT_KEY;
+  document.getElementById('cfgSupaUrl').value = db.cloud.url || DEFAULT_URL;
+  document.getElementById('cfgSupaKey').value = db.cloud.key || DEFAULT_KEY;
   document.getElementById('modalNuvem').classList.remove('hidden');
 }
 
@@ -567,15 +593,15 @@ function fecharModalNuvem() {
 async function guardarConfigNuvem() {
   db.cloud.url = document.getElementById('cfgSupaUrl').value.trim().replace(/\/$/, '');
   db.cloud.key = document.getElementById('cfgSupaKey').value.trim();
-  localStorage.setItem('jotta_erp_v4', JSON.stringify(db));
+  salvarLocal(false);
   fecharModalNuvem();
-  await enviarParaNuvem(true);
+  await sincronizarNuvem(true);
 }
 
-async function enviarParaNuvem(alerta = false) {
-  if (!db.cloud || !db.cloud.url || !db.cloud.key) return;
+async function sincronizarNuvem(alerta = false) {
+  if (!db.cloud.url || !db.cloud.key) return;
   const st = document.getElementById('statusNuvem');
-  st.textContent = '● A guardar na Nuvem...';
+  st.textContent = '● A sincronizar...';
   try {
     const res = await fetch(`${db.cloud.url}/rest/v1/jotta_sync`, {
       method: 'POST',
@@ -589,51 +615,38 @@ async function enviarParaNuvem(alerta = false) {
     });
     if (!res.ok) {
       const errTxt = await res.text();
-      throw new Error(`HTTP ${res.status}: ${errTxt}`);
+      throw new Error(errTxt);
     }
     st.textContent = '● Nuvem Conectada';
-    st.className = 'badge-cloud online';
-    if (alerta) alert('Sincronização com a nuvem concluída com sucesso!');
+    st.className = 'badge badge-online';
+    if (alerta) alert('✅ Sincronização com a nuvem concluída com sucesso!');
   } catch (err) {
-    st.textContent = '● Erro na Nuvem';
-    st.className = 'badge-cloud error';
-    if (alerta) alert('Falha na ligação ao Supabase: ' + err.message);
+    st.textContent = '● Modo Local / Sem Rede';
+    st.className = 'badge badge-offline';
+    if (alerta) alert('Erro ao sincronizar com a nuvem: ' + err.message);
   }
 }
 
-async function puxarDaNuvem(alerta = false) {
-  if (!db.cloud || !db.cloud.url || !db.cloud.key) return;
-  const st = document.getElementById('statusNuvem');
+async function carregarDaNuvem() {
+  if (!db.cloud.url || !db.cloud.key) return;
   try {
-    const res = await fetch(`${db.cloud.url}/rest/v1/jotta_sync?id=eq.principal`, {
-      headers: {
-        'apikey': db.cloud.key,
-        'Authorization': `Bearer ${db.cloud.key}`
-      }
+    const res = await fetch(`${db.cloud.url}/rest/v1/jotta_sync?id=eq.principal&select=dados`, {
+      headers: { 'apikey': db.cloud.key, 'Authorization': `Bearer ${db.cloud.key}` }
     });
-    if (!res.ok) throw new Error('HTTP ' + res.status);
-    const rows = await res.json();
-    if (rows && rows.length > 0 && rows[0].dados) {
-      const cloudCfg = db.cloud;
-      db = rows[0].dados;
-      db.cloud = cloudCfg;
-      localStorage.setItem('jotta_erp_v4', JSON.stringify(db));
-      renderTudo();
-    } else {
-      await enviarParaNuvem(false);
+    if (res.ok) {
+      const rows = await res.json();
+      if (rows && rows.length > 0 && rows[0].dados) {
+        const cloudUrl = db.cloud.url;
+        const cloudKey = db.cloud.key;
+        db = rows[0].dados;
+        db.cloud = { url: cloudUrl, key: cloudKey };
+        localStorage.setItem('jotta_erp_db', JSON.stringify(db));
+        renderTudo();
+      }
+      document.getElementById('statusNuvem').textContent = '● Nuvem Conectada';
+      document.getElementById('statusNuvem').className = 'badge badge-online';
     }
-    st.textContent = '● Nuvem Conectada';
-    st.className = 'badge-cloud online';
-    if (alerta) alert('Dados atualizados a partir da nuvem!');
-  } catch (e) {
-    st.textContent = '● Modo Offline / Sem Rede';
-    st.className = 'badge-cloud error';
-    if (alerta) alert('Não foi possível sincronizar: ' + e.message);
-  }
-}
-
-async function sincronizarManual() {
-  await enviarParaNuvem(true);
+  } catch (e) {}
 }
 
 // OBRAS
@@ -649,11 +662,6 @@ function addObra(e) {
   });
   e.target.reset();
   salvarLocal();
-}
-
-function concluirObra(id) {
-  const o = db.obras.find(x => x.id === id);
-  if (o) { o.estado = 'Concluída'; salvarLocal(); }
 }
 
 // STOCK
@@ -692,58 +700,65 @@ function movimentarStock(e) {
   salvarLocal();
 }
 
-// FATURAÇÃO
+// FATURAÇÃO (COM BLOQUEIO DE ADMINISTRADOR PARA GRAVAR/EMITIR E LIQUIDAR)
 function addDocumento(e) {
   e.preventDefault();
-  const tipo = document.getElementById('docTipo').value;
-  const sub = parseFloat(document.getElementById('docValor').value);
-  const taxa = parseFloat(document.getElementById('docIva').value);
-  const iva = sub * (taxa / 100);
-  db.documentos.push({
-    id: Date.now(),
-    numero: `${tipo.substring(0,3)}-${String(db.documentos.length + 1).padStart(3, '0')}`,
-    tipo,
-    entidade: document.getElementById('docEntidade').value,
-    desc: document.getElementById('docDesc').value,
-    sub, iva, total: sub + iva,
-    pago: false
+  exigirAdmin(() => {
+    const tipo = document.getElementById('docTipo').value;
+    const sub = parseFloat(document.getElementById('docValor').value);
+    const taxa = parseFloat(document.getElementById('docIva').value);
+    const iva = sub * (taxa / 100);
+    db.documentos.push({
+      id: Date.now(),
+      numero: `${tipo.substring(0,3)}-${db.documentos.length + 1}`,
+      tipo,
+      entidade: document.getElementById('docEntidade').value,
+      desc: document.getElementById('docDesc').value,
+      sub, iva, total: sub + iva,
+      pago: false
+    });
+    e.target.reset();
+    salvarLocal();
+    alert('✅ Documento emitido e gravado com sucesso!');
   });
-  e.target.reset();
-  salvarLocal();
 }
 
 function liquidarDocumento(id) {
-  const doc = db.documentos.find(d => d.id === id);
-  if (!doc || doc.pago) return;
-  doc.pago = true;
-  const isReceita = doc.tipo !== 'COMPRA';
-  db.bancos[0].saldo += isReceita ? doc.total : -doc.total;
-  db.transacoes.unshift({
-    data: new Date().toLocaleDateString('pt-MZ'),
-    banco: db.bancos[0].nome,
-    tipo: isReceita ? 'RECEITA' : 'DESPESA',
-    desc: `Liquidação ${doc.numero} - ${doc.entidade}`,
-    valor: doc.total
+  exigirAdmin(() => {
+    const doc = db.documentos.find(d => d.id === id);
+    if (!doc || doc.pago) return;
+    doc.pago = true;
+    const isReceita = doc.tipo !== 'COMPRA';
+    db.bancos[0].saldo += isReceita ? doc.total : -doc.total;
+    db.transacoes.unshift({
+      data: new Date().toLocaleDateString('pt-MZ'),
+      banco: db.bancos[0].nome,
+      tipo: isReceita ? 'RECEITA' : 'DESPESA',
+      desc: `Liquidação ${doc.numero} - ${doc.entidade}`,
+      valor: doc.total
+    });
+    salvarLocal();
   });
-  salvarLocal();
 }
 
 // BANCOS & OBRIGAÇÕES
 function addTransacao(e) {
   e.preventDefault();
-  const banco = db.bancos.find(b => b.id == document.getElementById('txBanco').value);
-  const tipo = document.getElementById('txTipo').value;
-  const valor = parseFloat(document.getElementById('txValor').value);
-  banco.saldo += (tipo === 'RECEITA' ? valor : -valor);
-  db.transacoes.unshift({
-    data: new Date().toLocaleDateString('pt-MZ'),
-    banco: banco.nome,
-    tipo,
-    desc: document.getElementById('txDesc').value,
-    valor
+  exigirAdmin(() => {
+    const banco = db.bancos.find(b => b.id == document.getElementById('txBanco').value);
+    const tipo = document.getElementById('txTipo').value;
+    const valor = parseFloat(document.getElementById('txValor').value);
+    banco.saldo += (tipo === 'RECEITA' ? valor : -valor);
+    db.transacoes.unshift({
+      data: new Date().toLocaleDateString('pt-MZ'),
+      banco: banco.nome,
+      tipo,
+      desc: document.getElementById('txDesc').value,
+      valor
+    });
+    e.target.reset();
+    salvarLocal();
   });
-  e.target.reset();
-  salvarLocal();
 }
 
 function addObrigacao(e) {
@@ -761,18 +776,20 @@ function addObrigacao(e) {
 }
 
 function pagarObrigacao(id) {
-  const ob = db.obrigacoes.find(o => o.id === id);
-  if (!ob || ob.pago) return;
-  ob.pago = true;
-  db.bancos[0].saldo -= ob.valor;
-  db.transacoes.unshift({
-    data: new Date().toLocaleDateString('pt-MZ'),
-    banco: db.bancos[0].nome,
-    tipo: 'DESPESA',
-    desc: `Pagamento ${ob.tipo} (${ob.mes})`,
-    valor: ob.valor
+  exigirAdmin(() => {
+    const ob = db.obrigacoes.find(o => o.id === id);
+    if (!ob || ob.pago) return;
+    ob.pago = true;
+    db.bancos[0].saldo -= ob.valor;
+    db.transacoes.unshift({
+      data: new Date().toLocaleDateString('pt-MZ'),
+      banco: db.bancos[0].nome,
+      tipo: 'DESPESA',
+      desc: `Pagamento ${ob.tipo} (${ob.mes})`,
+      valor: ob.valor
+    });
+    salvarLocal();
   });
-  salvarLocal();
 }
 
 // RH, PONTO E SALÁRIOS
@@ -817,8 +834,6 @@ function calcularIRPS(bruto) {
 function processarFolha() {
   const mes = document.getElementById('mesFolha').value;
   if (!mes) return alert('Selecione o mês de processamento!');
-  if (db.trabalhadores.length === 0) return alert('Cadastre pelo menos um trabalhador primeiro.');
-  
   db.folhas = db.folhas.filter(f => f.mes !== mes);
   let totalInss = 0, totalIrps = 0;
 
@@ -841,8 +856,7 @@ function processarFolha() {
     totalIrps += irps;
 
     db.folhas.push({
-      id: Date.now() + Math.floor(Math.random() * 10000),
-      mes, trab: t, base: t.salario,
+      id: Date.now() + t.id, mes, trab: t, base: t.salario,
       valExtras, descFaltas, bruto, inssTrab, irps, liquido
     });
   });
@@ -855,11 +869,11 @@ function processarFolha() {
 function verRecibo(id) {
   const f = db.folhas.find(x => x.id === id);
   if (!f) return;
-  document.getElementById('recMes').textContent = `Mês Ref: ${f.mes}`;
+  document.getElementById('recMes').textContent = `Mês: ${f.mes}`;
   document.getElementById('recDetalhes').innerHTML = `
-    <div style="font-size:12px; margin-bottom:14px; line-height:1.6;">
-      <b>Trabalhador:</b> ${f.trab.nome} &nbsp;|&nbsp; <b>Cargo:</b> ${f.trab.cargo}<br>
-      <b>NUIT:</b> ${f.trab.nuit || 'N/D'} &nbsp;|&nbsp; <b>Nº INSS:</b> ${f.trab.inss || 'N/D'} &nbsp;|&nbsp; <b>NIB:</b> ${f.trab.nib || 'N/D'}
+    <div style="background:#f8fafc; padding:10px; border-radius:6px; border:1px solid #e2e8f0; margin-bottom:12px;">
+      <p><b>Trabalhador:</b> ${f.trab.nome} | <b>Cargo:</b> ${f.trab.cargo}</p>
+      <p style="margin-top:4px;"><b>NUIT:</b> ${f.trab.nuit || 'N/D'} | <b>Nº INSS:</b> ${f.trab.inss || 'N/D'} | <b>NIB:</b> ${f.trab.nib || 'N/D'}</p>
     </div>
     <table>
       <thead><tr><th>Descrição</th><th class="text-right">Abonos</th><th class="text-right">Descontos</th></tr></thead>
@@ -869,29 +883,14 @@ function verRecibo(id) {
         <tr><td>Faltas e Atrasos</td><td class="text-right">-</td><td class="text-right">${fmt(f.descFaltas)}</td></tr>
         <tr><td>INSS Trabalhador (3%)</td><td class="text-right">-</td><td class="text-right">${fmt(f.inssTrab)}</td></tr>
         <tr><td>Retenção IRPS</td><td class="text-right">-</td><td class="text-right">${fmt(f.irps)}</td></tr>
-        <tr style="background:#f8fafc; font-weight:700; font-size:14px;">
-          <td colspan="2">TOTAL LÍQUIDO A RECEBER</td>
-          <td class="text-right text-blue">${fmt(f.liquido)}</td>
-        </tr>
+        <tr style="background:#eff6ff; font-weight:700;"><td>TOTAL LÍQUIDO A RECEBER</td><td colspan="2" class="text-right" style="color:#1d4ed8;">${fmt(f.liquido)}</td></tr>
       </tbody>
     </table>
   `;
   document.getElementById('modalRecibo').classList.remove('hidden');
 }
 
-function fecharModalRecibo() {
-  document.getElementById('modalRecibo').classList.add('hidden');
-}
-
-function imprimirRecibo() {
-  const conteudo = document.getElementById('areaImpressaoRecibo').innerHTML;
-  const win = window.open('', '', 'width=800,height=600');
-  win.document.write(`<html><head><title>Recibo de Vencimento - Jotta Solution</title><style>body{font-family:sans-serif;padding:20px;}table{width:100%;border-collapse:collapse;margin-top:10px;}th,td{border:1px solid #cbd5e1;padding:8px;text-align:left;font-size:12px;}.text-right{text-align:right;}</style></head><body>${conteudo}</body></html>`);
-  win.document.close();
-  win.print();
-}
-
-// BACKUP JSON
+// BACKUP
 function exportarBackup() {
   const blob = new Blob([JSON.stringify(db, null, 2)], { type: 'application/json' });
   const a = document.createElement('a');
@@ -907,7 +906,7 @@ function importarBackup(e) {
   reader.onload = (ev) => {
     db = JSON.parse(ev.target.result);
     salvarLocal();
-    alert('Backup restaurado com sucesso!');
+    alert('✅ Backup restaurado com sucesso!');
   };
   reader.readAsText(file);
 }
@@ -917,80 +916,55 @@ function renderTudo() {
   const saldoTotal = db.bancos.reduce((s, b) => s + b.saldo, 0);
   document.getElementById('dashSaldoTotal').textContent = fmt(saldoTotal);
   document.getElementById('dashMoza').textContent = fmt(db.bancos[0].saldo);
-  document.getElementById('dashObras').textContent = db.obras.filter(o => o.estado === 'Em Curso').length;
+  document.getElementById('dashObras').textContent = db.obras.length;
   document.getElementById('dashTrabalhadores').textContent = db.trabalhadores.length;
 
   const alertas = [];
   db.materiais.filter(m => m.qtd <= 5).forEach(m => alertas.push(`📦 Stock baixo: <b>${m.nome}</b> (${m.qtd} ${m.unidade})`));
   db.obrigacoes.filter(o => !o.pago).forEach(o => alertas.push(`🏛️ Pendente: <b>${o.tipo} (${o.mes})</b> - ${fmt(o.valor)} (Vence: ${o.venc})`));
-  document.getElementById('listaAlertas').innerHTML = alertas.length ? alertas.map(a => `<div class="alert-item">${a}</div>`).join('') : '<p style="color:#64748b;">Sem alertas pendentes no momento.</p>';
+  document.getElementById('listaAlertas').innerHTML = alertas.length ? alertas.map(a => `<div class="alert-item">${a}</div>`).join('') : '<p style="color:#64748b; font-size:13px;">Sem alertas pendentes no momento.</p>';
 
   document.getElementById('tabelaDashMovimentos').innerHTML = db.transacoes.slice(0, 8).map(t => `
     <tr><td>${t.data}</td><td>${t.banco}</td><td>${t.tipo}</td><td>${t.desc}</td><td class="text-right ${t.tipo==='RECEITA'?'text-green':'text-red'}">${fmt(t.valor)}</td></tr>
   `).join('');
 
   document.getElementById('tabelaObras').innerHTML = db.obras.map(o => `
-    <tr>
-      <td><b>${o.nome}</b></td><td>${o.cliente}</td>
-      <td class="text-right">${fmt(o.orcamento)}</td>
-      <td class="text-right text-red">${fmt(o.gastoMat)}</td>
-      <td class="text-right text-green">${fmt(o.orcamento - o.gastoMat)}</td>
-      <td>${o.estado}</td>
-      <td>${o.estado === 'Em Curso' ? `<button class="btn btn-success btn-sm" onclick="concluirObra(${o.id})">Concluir</button>` : '✓'}</td>
-    </tr>
+    <tr><td><b>${o.nome}</b></td><td>${o.cliente}</td><td class="text-right">${fmt(o.orcamento)}</td><td class="text-right text-red">${fmt(o.gastoMat)}</td><td class="text-right text-green">${fmt(o.orcamento - o.gastoMat)}</td><td>${o.estado}</td></tr>
   `).join('');
 
   document.getElementById('tabelaStock').innerHTML = db.materiais.map(m => `
     <tr><td><b>${m.nome}</b></td><td>${m.unidade}</td><td class="text-right">${fmt(m.preco)}</td><td class="text-right"><b>${m.qtd}</b></td><td class="text-right">${fmt(m.qtd * m.preco)}</td></tr>
   `).join('');
   document.getElementById('movMatId').innerHTML = db.materiais.map(m => `<option value="${m.id}">${m.nome} (${m.qtd} ${m.unidade})</option>`).join('');
-  document.getElementById('movObraId').innerHTML = '<option value="">-- Selecione a Obra (se Saída) --</option>' + db.obras.map(o => `<option value="${o.id}">${o.nome}</option>`).join('');
+  document.getElementById('movObraId').innerHTML = '<option value="">-- Selecione a Obra --</option>' + db.obras.map(o => `<option value="${o.id}">${o.nome}</option>`).join('');
 
   document.getElementById('tabelaDocs').innerHTML = db.documentos.map(d => `
-    <tr>
-      <td><b>${d.numero}</b></td><td>${d.tipo}</td><td>${d.entidade}</td><td>${d.desc}</td>
-      <td class="text-right">${fmt(d.sub)}</td><td class="text-right">${fmt(d.iva)}</td><td class="text-right"><b>${fmt(d.total)}</b></td>
-      <td>${d.pago ? '<span class="text-green">Pago</span>' : `<button class="btn btn-success btn-sm" onclick="liquidarDocumento(${d.id})">Liquidar no Moza</button>`}</td>
-    </tr>
+    <tr><td><b>${d.numero}</b></td><td>${d.tipo}</td><td>${d.entidade}</td><td>${d.desc}</td><td class="text-right">${fmt(d.sub)}</td><td class="text-right">${fmt(d.iva)}</td><td class="text-right"><b>${fmt(d.total)}</b></td><td>${d.pago ? '<span class="text-green">Pago</span>' : `<button onclick="liquidarDocumento(${d.id})" class="btn btn-success btn-sm">Liquidar (Admin)</button>`}</td></tr>
   `).join('');
 
   document.getElementById('cardsBancos').innerHTML = db.bancos.map(b => `
-    <div class="card" style="margin-bottom:0;">
-      <div class="stat-label">${b.nome}</div>
-      <div class="stat-val" style="font-size:18px;">${fmt(b.saldo)}</div>
-      ${b.nib ? `<div class="stat-sub">NIB: ${b.nib}</div>` : ''}
-    </div>
+    <div class="card" style="margin-bottom:0;"><div class="kpi-title">${b.nome}</div><div class="kpi-val" style="font-size:18px;">${fmt(b.saldo)}</div>${b.nib ? `<div class="kpi-sub">NIB: ${b.nib}</div>` : ''}</div>
   `).join('');
   document.getElementById('txBanco').innerHTML = db.bancos.map(b => `<option value="${b.id}">${b.nome}</option>`).join('');
 
   document.getElementById('tabelaObrigacoes').innerHTML = db.obrigacoes.map(o => `
-    <tr>
-      <td><b>${o.tipo}</b></td><td>${o.mes}</td><td>${o.venc}</td><td class="text-right">${fmt(o.valor)}</td>
-      <td>${o.pago ? '<span class="text-green">Pago</span>' : `<button class="btn btn-warning btn-sm" onclick="pagarObrigacao(${o.id})">Pagar pelo Moza</button>`}</td>
-    </tr>
+    <tr><td><b>${o.tipo}</b></td><td>${o.mes}</td><td>${o.venc}</td><td class="text-right">${fmt(o.valor)}</td><td>${o.pago ? '<span class="text-green">Pago</span>' : `<button onclick="pagarObrigacao(${o.id})" class="btn btn-warning btn-sm">Pagar (Admin)</button>`}</td></tr>
   `).join('');
 
   document.getElementById('pontoTrabId').innerHTML = db.trabalhadores.map(t => `<option value="${t.id}">${t.nome} (${t.cargo})</option>`).join('');
   document.getElementById('tabelaFolha').innerHTML = db.folhas.map(f => `
-    <tr>
-      <td><b>${f.trab.nome}</b></td><td class="text-right">${fmt(f.base)}</td><td class="text-right">${fmt(f.valExtras)}</td>
-      <td class="text-right text-red">${fmt(f.descFaltas)}</td><td class="text-right">${fmt(f.inssTrab)}</td><td class="text-right">${fmt(f.irps)}</td>
-      <td class="text-right text-blue">${fmt(f.liquido)}</td>
-      <td><button class="btn btn-dark btn-sm" onclick="verRecibo(${f.id})">🖨️ Recibo</button></td>
-    </tr>
+    <tr><td><b>${f.trab.nome}</b></td><td class="text-right">${fmt(f.base)}</td><td class="text-right">${fmt(f.valExtras)}</td><td class="text-right text-red">${fmt(f.descFaltas)}</td><td class="text-right">${fmt(f.inssTrab)}</td><td class="text-right">${fmt(f.irps)}</td><td class="text-right" style="color:#1d4ed8; font-weight:700;">${fmt(f.liquido)}</td><td><button onclick="verRecibo(${f.id})" class="btn btn-dark btn-sm">🖨️ Recibo</button></td></tr>
   `).join('');
 }
 
 async function iniciarApp() {
   document.getElementById('mesFolha').value = new Date().toISOString().slice(0, 7);
   renderTudo();
-  await puxarDaNuvem(false);
+  await carregarDaNuvem();
 }
 
-if (sessionStorage.getItem('jotta_logado_v4') === '1') {
-  document.getElementById('loginScreen').classList.add('hidden');
-  document.getElementById('appMain').classList.remove('hidden');
-  iniciarApp();
+if (perfilAtual) {
+  abrirSistema();
 }
 </script>
 </body>
