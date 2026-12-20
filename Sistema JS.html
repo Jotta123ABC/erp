@@ -1,0 +1,716 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Jotta Solution, Lda - ERP</title>
+<style>
+  *{box-sizing:border-box;font-family:system-ui,-apple-system,sans-serif;margin:0;padding:0}
+  body{background:#f1f5f9;color:#1e293b}
+  .hidden{display:none!important}
+  .btn{padding:8px 14px;border:none;border-radius:6px;cursor:pointer;font-weight:600;font-size:13px}
+  .btn-blue{background:#2563eb;color:#fff}.btn-green{background:#059669;color:#fff}
+  .btn-red{background:#dc2626;color:#fff}.btn-dark{background:#1e293b;color:#fff}
+  .btn-out{background:#fff;border:1px solid #cbd5e1;color:#334155}
+  .btn-sm{padding:4px 8px;font-size:11px}
+  input,select,textarea{width:100%;padding:8px;border:1px solid #cbd5e1;border-radius:6px;font-size:13px}
+  .card{background:#fff;padding:16px;border-radius:10px;box-shadow:0 1px 3px rgba(0,0,0,.08);margin-bottom:16px}
+  .grid-2{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
+  .grid-3{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px}
+  .grid-4{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px}
+  table{width:100%;border-collapse:collapse;font-size:12px}
+  th,td{padding:8px;border-bottom:1px solid #e2e8f0;text-align:left}
+  th{background:#f8fafc;color:#475569}
+  .right{text-align:right}
+  #loginScreen{position:fixed;inset:0;background:#0f172a;display:flex;align-items:center;justify-content:center;padding:16px;z-index:99;overflow-y:auto}
+  .login-box{background:#fff;padding:24px;border-radius:12px;max-width:410px;width:100%}
+  .layout{display:flex;min-height:100vh}
+  aside{width:245px;background:#0f172a;color:#fff;padding:16px;display:flex;flex-direction:column;justify-content:space-between;flex-shrink:0}
+  .nav-btn{width:100%;text-align:left;background:transparent;color:#cbd5e1;padding:10px;border:none;border-radius:6px;cursor:pointer;margin-bottom:4px;font-size:13px}
+  .nav-btn.active,.nav-btn:hover{background:#2563eb;color:#fff}
+  main{flex:1;padding:20px;overflow-x:auto}
+  .bar-bg{background:#e2e8f0;height:14px;border-radius:7px;overflow:hidden;margin-top:4px}
+  .bar-fill{height:100%;border-radius:7px}
+  .badge{padding:2px 6px;border-radius:4px;font-size:11px;font-weight:600}
+  .b-ok{background:#dcfce7;color:#166534}.b-warn{background:#fef3c7;color:#92400e}.b-err{background:#fee2e2;color:#991b1b}
+  @media(max-width:768px){.layout{flex-direction:column}aside{width:100%}}
+  @media print{.no-print{display:none!important}body{background:#fff}.card{box-shadow:none;border:none}}
+</style>
+</head>
+<body>
+
+<div id="loginScreen">
+  <div class="login-box">
+    <div style="text-align:center;margin-bottom:14px">
+      <img id="logoLogin" src="logo.png" onerror="this.style.display='none'" style="max-height:50px;margin:0 auto 6px">
+      <h2 style="font-size:18px">Jotta Solution, Lda</h2>
+      <p style="font-size:11px;color:#64748b">Iluminando o seu mundo com confiança e inovação</p>
+    </div>
+    <div style="margin-bottom:12px">
+      <label style="font-size:12px;font-weight:700">1. Acesso Administrador</label>
+      <input id="admUser" value="admin" style="margin:5px 0">
+      <input id="admPass" type="password" placeholder="Senha Administrador (jotta123)" onkeydown="if(event.key==='Enter')entrarAdmin()">
+      <button type="button" onclick="entrarAdmin()" class="btn btn-blue" style="width:100%;margin-top:6px">🔐 Entrar como Administrador</button>
+    </div>
+    <div style="border-top:1px solid #e2e8f0;padding-top:10px;margin-bottom:12px">
+      <label style="font-size:12px;font-weight:700">2. Acesso Operador / Equipa</label>
+      <div style="display:flex;gap:6px;margin:5px 0">
+        <input id="opLoginU" placeholder="Utilizador">
+        <input id="opLoginP" type="password" placeholder="Senha" onkeydown="if(event.key==='Enter')entrarOp()">
+      </div>
+      <button type="button" onclick="entrarOp()" class="btn btn-out" style="width:100%">👷 Entrar como Operador</button>
+    </div>
+    <div style="border-top:1px solid #e2e8f0;padding-top:10px">
+      <label style="font-size:12px;font-weight:700;color:#059669">3. Portal do Funcionário (Controlo Salarial)</label>
+      <div style="display:flex;gap:6px;margin:5px 0">
+        <input id="funcLoginU" placeholder="Utilizador (ex: joao)">
+        <input id="funcLoginP" type="password" placeholder="Senha" onkeydown="if(event.key==='Enter')entrarFunc()">
+      </div>
+      <button type="button" onclick="entrarFunc()" class="btn btn-green" style="width:100%">👷‍♂️ Ver Meus Pagamentos</button>
+    </div>
+  </div>
+</div>
+
+<div id="portalFunc" class="hidden" style="max-width:850px;margin:20px auto;padding:16px">
+  <div class="card" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;border-left:5px solid #059669">
+    <div>
+      <h2 style="font-size:18px;color:#0f172a">Portal Salarial — Jotta Solution, Lda</h2>
+      <p id="pfInfo" style="font-size:13px;color:#475569;margin-top:2px"></p>
+      <p id="pfConta" style="font-size:12px;color:#059669;font-weight:600;margin-top:2px"></p>
+    </div>
+    <div class="no-print" style="display:flex;gap:6px">
+      <button type="button" onclick="mudarSenhaFunc()" class="btn btn-out btn-sm">🔑 Alterar Minha Senha</button>
+      <button type="button" onclick="location.reload()" class="btn btn-red btn-sm">🚪 Sair</button>
+    </div>
+  </div>
+  <div class="card" style="overflow-x:auto">
+    <h4 style="margin-bottom:10px">💵 Histórico dos Meus Salários e Pagamentos</h4>
+    <table>
+      <thead><tr><th>Mês</th><th class="right">Base</th><th class="right">INSS (3%)</th><th class="right">IRPS</th><th class="right">Líquido</th><th>Via / Conta</th><th>Estado</th><th>Data Pagto</th><th>Recibo</th></tr></thead>
+      <tbody id="tPortalFunc"></tbody>
+    </table>
+  </div>
+</div>
+
+<div id="app" class="layout hidden">
+  <aside class="no-print">
+    <div>
+      <div style="border-bottom:1px solid #334155;padding-bottom:12px;margin-bottom:12px">
+        <img id="logoSide" src="logo.png" onerror="this.style.display='none'" style="max-height:42px;margin-bottom:6px">
+        <h3 style="color:#60a5fa;font-size:16px">Jotta Solution, Lda</h3>
+        <p style="font-size:11px;color:#94a3b8">NUIT: 402047054</p>
+        <p id="userBadge" style="font-size:11px;color:#38bdf8;margin-top:4px"></p>
+        <span id="cloudStatus" style="display:inline-block;margin-top:6px;font-size:11px;padding:2px 8px;border-radius:4px;background:#1e293b;color:#34d399">● Local Guardado</span>
+      </div>
+      <nav>
+        <button type="button" class="nav-btn active" onclick="aba('dash',this)">📊 Painel & Gráficos</button>
+        <button type="button" class="nav-btn" onclick="aba('docs',this)">🧾 Cotações e Faturas</button>
+        <button type="button" class="nav-btn" onclick="aba('propostas',this)">📜 Carta Proposta & Fases</button>
+        <button type="button" class="nav-btn" onclick="aba('clientes',this)">🤝 Clientes & Fornecedores</button>
+        <button type="button" class="nav-btn" onclick="aba('obras',this)">🏗️ Projetos e Obras</button>
+        <button type="button" class="nav-btn" onclick="aba('stock',this)">📦 Stock e Materiais</button>
+        <button type="button" class="nav-btn" onclick="aba('bancos',this)">🏦 Bancos, INSS e Finanças</button>
+        <button type="button" class="nav-btn" onclick="aba('rh',this)">👷 RH, Ponto e Salários</button>
+        <button type="button" class="nav-btn" onclick="aba('rel',this)">📋 Relatórios e Reuniões</button>
+        <button type="button" id="menuMovs" class="nav-btn hidden" onclick="aba('movs',this)" style="color:#38bdf8">📑 Todos Movimentos</button>
+        <button type="button" id="menuAudit" class="nav-btn hidden" onclick="aba('audit',this)" style="color:#fbbf24">🕵️ Equipa & Auditoria</button>
+      </nav>
+    </div>
+    <div style="border-top:1px solid #334155;padding-top:10px;display:flex;flex-direction:column;gap:6px">
+      <input type="file" id="fileLogo" accept="image/*" class="hidden" onchange="lerLogo(event)">
+      <input type="file" id="fileRestore" accept=".json" class="hidden" onchange="lerRestore(event)">
+      <button type="button" onclick="carregarLogo()" class="btn btn-out btn-sm">🖼️ Carregar Logótipo</button>
+      <button type="button" onclick="syncNuvem(true)" class="btn btn-green btn-sm">🔄 Sincronizar Agora</button>
+      <button type="button" onclick="mudarMinhaSenha()" class="btn btn-out btn-sm">🔑 Alterar Minha Senha</button>
+      <button type="button" onclick="backupJson()" class="btn btn-out btn-sm">💾 Guardar Backup</button>
+      <button type="button" onclick="restaurarJson()" class="btn btn-out btn-sm">📂 Restaurar Backup</button>
+      <button type="button" onclick="location.reload()" class="btn btn-red btn-sm">🚪 Sair</button>
+    </div>
+  </aside>
+
+  <main>
+    <div class="no-print" style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;flex-wrap:wrap;gap:8px">
+      <div>
+        <h2 id="tituloAba" style="font-size:20px">Painel Geral</h2>
+        <p style="font-size:11px;color:#64748b">AV Samora Machel, Q101 Bairro Tsalala | jottasolution3@gmail.com | Tel: 848866254 / 879026513</p>
+      </div>
+      <button type="button" onclick="window.print()" class="btn btn-blue">🖨️ Imprimir</button>
+    </div>
+
+    <section id="sec-dash" class="sec">
+      <div id="alertaStock" class="card hidden" style="border-left:4px solid #dc2626;background:#fef2f2;color:#991b1b;font-size:13px"></div>
+      <div class="grid-4">
+        <div class="card"><small>Saldo Total Bancos</small><h3 id="dTotal" style="margin-top:4px">0,00 MT</h3></div>
+        <div class="card" style="border-left:4px solid #2563eb"><small>Moza Banco (Principal)</small><h3 id="dMoza" style="color:#1d4ed8;margin-top:4px">0,00 MT</h3><small style="font-size:10px;color:#64748b">NIB: 003400004967592210189</small></div>
+        <div class="card" style="border-left:4px solid #dc2626"><small>Total de Saídas</small><h3 id="dSaidas" style="color:#dc2626;margin-top:4px">0,00 MT</h3></div>
+        <div class="card"><small>Obras / Trabalhadores</small><h3 id="dCont" style="margin-top:4px">0 / 0</h3></div>
+      </div>
+      <div class="grid-2">
+        <div class="card"><h4 style="margin-bottom:10px">📈 Controlo Financeiro (Entradas vs Saídas)</h4><div id="grafFin"></div></div>
+        <div class="card"><h4 style="margin-bottom:10px">🏗️ Orçamento vs Gasto por Obra</h4><div id="grafObras"></div></div>
+      </div>
+    </section>
+
+    <section id="sec-docs" class="sec hidden">
+      <div class="card no-print">
+        <h4 style="margin-bottom:10px">Nova Cotação / Fatura</h4>
+        <div class="grid-4" style="margin-bottom:10px">
+          <select id="docTipo"><option value="Cotação">Cotação</option><option value="Fatura">Fatura</option><option value="Fatura-Recibo">Fatura-Recibo</option></select>
+          <input id="docCliente" placeholder="Nome do Cliente">
+          <input id="docDesc" placeholder="Descrição do Serviço / Obra">
+          <input id="docValor" type="number" step="0.01" placeholder="Valor (MT)">
+        </div>
+        <button type="button" onclick="addDoc()" class="btn btn-blue">+ Emitir Documento</button>
+      </div>
+      <div class="card" style="overflow-x:auto">
+        <table>
+          <thead><tr><th>Data</th><th>Tipo</th><th>Nº</th><th>Cliente</th><th>Descrição</th><th class="right">Valor (MT)</th><th>Estado</th><th>Ações</th></tr></thead>
+          <tbody id="tDocs"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="sec-propostas" class="sec hidden">
+      <div class="card no-print">
+        <h4 style="margin-bottom:10px">Nova Carta Proposta & Fases</h4>
+        <div class="grid-3" style="margin-bottom:10px">
+          <input id="propCli" placeholder="Nome do Cliente">
+          <input id="propTit" placeholder="Título do Projeto / Serviço">
+          <input id="propVal" type="number" step="0.01" placeholder="Valor Total (MT)">
+        </div>
+        <textarea id="propFases" rows="3" placeholder="Descreva as fases de execução, prazos e condições..." style="margin-bottom:10px"></textarea>
+        <button type="button" onclick="addProp()" class="btn btn-blue">+ Criar Proposta</button>
+      </div>
+      <div class="card" style="overflow-x:auto">
+        <table>
+          <thead><tr><th>Data</th><th>Cliente</th><th>Projeto</th><th>Fases</th><th class="right">Valor (MT)</th><th>Ações</th></tr></thead>
+          <tbody id="tProps"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="sec-clientes" class="sec hidden">
+      <div class="card no-print">
+        <h4 style="margin-bottom:10px">Registar Cliente ou Fornecedor</h4>
+        <div class="grid-4" style="margin-bottom:10px">
+          <select id="cfTipo"><option value="Cliente">Cliente</option><option value="Fornecedor">Fornecedor</option></select>
+          <input id="cfNome" placeholder="Nome / Empresa">
+          <input id="cfNuit" placeholder="NUIT">
+          <input id="cfTel" placeholder="Telefone / Email">
+        </div>
+        <button type="button" onclick="addCF()" class="btn btn-blue">+ Guardar Registo</button>
+      </div>
+      <div class="card" style="overflow-x:auto">
+        <table>
+          <thead><tr><th>Tipo</th><th>Nome / Empresa</th><th>NUIT</th><th>Contacto</th><th>Ações</th></tr></thead>
+          <tbody id="tCF"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="sec-obras" class="sec hidden">
+      <div class="card no-print">
+        <h4 style="margin-bottom:10px">Novo Projeto / Obra</h4>
+        <div class="grid-4" style="margin-bottom:10px">
+          <input id="obNome" placeholder="Nome da Obra">
+          <input id="obCli" placeholder="Cliente">
+          <input id="obOrc" type="number" step="0.01" placeholder="Orçamento (MT)">
+          <input id="obGasto" type="number" step="0.01" placeholder="Gasto Inicial (MT)" value="0">
+        </div>
+        <button type="button" onclick="addObra()" class="btn btn-blue">+ Adicionar Obra</button>
+      </div>
+      <div class="card" style="overflow-x:auto">
+        <table>
+          <thead><tr><th>Obra</th><th>Cliente</th><th class="right">Orçamento</th><th class="right">Gasto</th><th>Estado</th><th>Ações</th></tr></thead>
+          <tbody id="tObras"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="sec-stock" class="sec hidden">
+      <div class="card no-print">
+        <h4 style="margin-bottom:10px">Adicionar Material ao Stock</h4>
+        <div class="grid-4" style="margin-bottom:10px">
+          <input id="stNome" placeholder="Nome do Material">
+          <input id="stQtd" type="number" placeholder="Quantidade Atual">
+          <input id="stMin" type="number" placeholder="Stock Mínimo" value="5">
+          <input id="stPreco" type="number" step="0.01" placeholder="Preço Unitário (MT)">
+        </div>
+        <button type="button" onclick="addStock()" class="btn btn-blue">+ Guardar Material</button>
+      </div>
+      <div class="card" style="overflow-x:auto">
+        <table>
+          <thead><tr><th>Material</th><th class="right">Qtd</th><th class="right">Mínimo</th><th class="right">Preço Unit.</th><th>Estado</th><th>Ações</th></tr></thead>
+          <tbody id="tStock"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="sec-bancos" class="sec hidden">
+      <div class="card no-print">
+        <h4 style="margin-bottom:10px">Registar Movimento Financeiro (Entrada / Saída / INSS)</h4>
+        <div class="grid-4" style="margin-bottom:10px">
+          <select id="finTipo"><option value="Entrada">Entrada (+)</option><option value="Saída">Saída (-)</option></select>
+          <select id="finConta"><option value="Moza Banco (Principal)">Moza Banco (Principal)</option><option value="Caixa Físico">Caixa Físico</option><option value="M-Pesa / e-Mola">M-Pesa / e-Mola</option></select>
+          <input id="finDesc" placeholder="Descrição do Movimento">
+          <input id="finVal" type="number" step="0.01" placeholder="Valor (MT)">
+        </div>
+        <button type="button" onclick="addFin()" class="btn btn-green">+ Registar Movimento</button>
+      </div>
+      <div class="card" style="overflow-x:auto">
+        <table>
+          <thead><tr><th>Data</th><th>Conta</th><th>Tipo</th><th>Descrição</th><th class="right">Valor (MT)</th><th>Ações</th></tr></thead>
+          <tbody id="tFin"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="sec-rh" class="sec hidden">
+      <div class="card no-print">
+        <h4 style="margin-bottom:10px">Registar Trabalhador</h4>
+        <div class="grid-3" style="margin-bottom:10px">
+          <input id="rhNome" placeholder="Nome Completo">
+          <input id="rhCargo" placeholder="Função / Cargo">
+          <input id="rhUser" placeholder="Utilizador Portal (ex: joao)">
+          <input id="rhPass" placeholder="Senha Portal (ex: 1234)">
+          <input id="rhSal" type="number" step="0.01" placeholder="Salário Base (MT)">
+          <input id="rhConta" placeholder="NIB / Conta / M-Pesa">
+        </div>
+        <button type="button" onclick="addFunc()" class="btn btn-blue">+ Adicionar Trabalhador</button>
+      </div>
+      <div class="card" style="overflow-x:auto">
+        <table>
+          <thead><tr><th>Nome</th><th>Função</th><th>Utilizador</th><th class="right">Salário Base</th><th>Conta</th><th>Ações</th></tr></thead>
+          <tbody id="tRH"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="sec-rel" class="sec hidden">
+      <div class="card no-print">
+        <h4 style="margin-bottom:10px">Nova Ata de Reunião / Relatório Técnico</h4>
+        <input id="relTit" placeholder="Título do Relatório ou Ata" style="margin-bottom:8px">
+        <textarea id="relTxt" rows="4" placeholder="Escreva os detalhes, decisões ou observações técnicas..." style="margin-bottom:10px"></textarea>
+        <button type="button" onclick="addRel()" class="btn btn-blue">+ Guardar Relatório</button>
+      </div>
+      <div id="listaRel"></div>
+    </section>
+
+    <section id="sec-movs" class="sec hidden">
+      <div class="card" style="overflow-x:auto">
+        <h4 style="margin-bottom:10px">Histórico Geral de Movimentos</h4>
+        <table>
+          <thead><tr><th>Data</th><th>Conta</th><th>Tipo</th><th>Descrição</th><th class="right">Valor (MT)</th></tr></thead>
+          <tbody id="tMovsAll"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="sec-audit" class="sec hidden">
+      <div class="card no-print">
+        <h4 style="margin-bottom:10px">Criar Acesso de Operador / Equipa</h4>
+        <div class="grid-3" style="margin-bottom:10px">
+          <input id="opNewNome" placeholder="Nome do Operador">
+          <input id="opNewU" placeholder="Utilizador">
+          <input id="opNewP" placeholder="Senha">
+        </div>
+        <button type="button" onclick="addOperador()" class="btn btn-blue">+ Criar Operador</button>
+      </div>
+      <div class="card" style="overflow-x:auto">
+        <h4 style="margin-bottom:10px">Equipa Registada</h4>
+        <table>
+          <thead><tr><th>Nome</th><th>Utilizador</th><th>Ações</th></tr></thead>
+          <tbody id="tOps"></tbody>
+        </table>
+      </div>
+      <div class="card" style="overflow-x:auto">
+        <h4 style="margin-bottom:10px">Registo de Auditoria (Ações no Sistema)</h4>
+        <table>
+          <thead><tr><th>Data/Hora</th><th>Utilizador</th><th>Ação</th></tr></thead>
+          <tbody id="tAudit"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+</div>
+
+<script>
+const DB_KEY = 'jotta_erp_v1';
+let db = JSON.parse(localStorage.getItem(DB_KEY)) || {
+  adminUser: 'admin',
+  adminPass: 'jotta123',
+  logo: '',
+  operadores: [],
+  funcionarios: [],
+  salarios: [],
+  docs: [],
+  propostas: [],
+  cf: [],
+  obras: [],
+  stock: [],
+  fin: [],
+  relatorios: [],
+  audit: []
+};
+
+let sessao = { tipo: '', user: '', funcId: null };
+
+function salvar() {
+  localStorage.setItem(DB_KEY, JSON.stringify(db));
+  const st = document.getElementById('cloudStatus');
+  if (st) { st.textContent = '● Guardado (' + new Date().toLocaleTimeString().slice(0,5) + ')'; st.style.color = '#34d399'; }
+}
+
+function logAudit(acao) {
+  db.audit.unshift({ data: new Date().toLocaleString('pt-PT'), user: sessao.user, acao });
+  if (db.audit.length > 100) db.audit.pop();
+  salvar();
+}
+
+function fmt(v) {
+  return Number(v || 0).toLocaleString('pt-PT', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' MT';
+}
+
+function aplicarLogo() {
+  if (db.logo) {
+    ['logoLogin', 'logoSide'].forEach(id => {
+      const el = document.getElementById(id);
+      if (el) { el.src = db.logo; el.style.display = 'block'; }
+    });
+  }
+}
+aplicarLogo();
+
+function entrarAdmin() {
+  const u = document.getElementById('admUser').value.trim();
+  const p = document.getElementById('admPass').value.trim();
+  if (u === db.adminUser && p === db.adminPass) {
+    sessao = { tipo: 'admin', user: u };
+    iniciarApp();
+  } else {
+    alert('Utilizador ou senha de Administrador incorretos!');
+  }
+}
+
+function entrarOp() {
+  const u = document.getElementById('opLoginU').value.trim();
+  const p = document.getElementById('opLoginP').value.trim();
+  const op = db.operadores.find(x => x.user === u && x.pass === p);
+  if (op) {
+    sessao = { tipo: 'operador', user: op.nome + ' (' + op.user + ')' };
+    iniciarApp();
+  } else {
+    alert('Operador não encontrado ou senha incorreta!');
+  }
+}
+
+function entrarFunc() {
+  const u = document.getElementById('funcLoginU').value.trim();
+  const p = document.getElementById('funcLoginP').value.trim();
+  const f = db.funcionarios.find(x => x.user === u && x.pass === p);
+  if (f) {
+    sessao = { tipo: 'func', user: f.nome, funcId: f.id };
+    document.getElementById('loginScreen').classList.add('hidden');
+    document.getElementById('portalFunc').classList.remove('hidden');
+    renderPortalFunc(f);
+  } else {
+    alert('Credenciais de funcionário inválidas!');
+  }
+}
+
+function iniciarApp() {
+  document.getElementById('loginScreen').classList.add('hidden');
+  document.getElementById('app').classList.remove('hidden');
+  document.getElementById('userBadge').textContent = 'Sessão: ' + sessao.user;
+  if (sessao.tipo === 'admin') {
+    document.getElementById('menuMovs').classList.remove('hidden');
+    document.getElementById('menuAudit').classList.remove('hidden');
+  }
+  logAudit('Iniciou sessão no sistema');
+  renderTudo();
+}
+
+function aba(id, btn) {
+  document.querySelectorAll('.sec').forEach(s => s.classList.add('hidden'));
+  document.getElementById('sec-' + id).classList.remove('hidden');
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  if (btn) btn.classList.add('active');
+  document.getElementById('tituloAba').textContent = btn ? btn.textContent.replace(/^[^\wÀ-ú]+/, '') : 'Painel Geral';
+  renderTudo();
+}
+
+function mudarMinhaSenha() {
+  const nova = prompt('Digite a nova senha:');
+  if (!nova || nova.length < 4) return alert('A senha deve ter pelo menos 4 caracteres.');
+  if (sessao.tipo === 'admin') {
+    db.adminPass = nova;
+  } else {
+    const op = db.operadores.find(x => sessao.user.includes('(' + x.user + ')'));
+    if (op) op.pass = nova;
+  }
+  logAudit('Alterou a própria senha');
+  alert('Senha alterada com sucesso!');
+}
+
+function mudarSenhaFunc() {
+  const nova = prompt('Digite a sua nova senha:');
+  if (!nova || nova.length < 4) return alert('A senha deve ter pelo menos 4 caracteres.');
+  const f = db.funcionarios.find(x => x.id === sessao.funcId);
+  if (f) { f.pass = nova; salvar(); alert('Senha atualizada!'); }
+}
+
+function carregarLogo() { document.getElementById('fileLogo').click(); }
+function lerLogo(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+  const r = new FileReader();
+  r.onload = () => { db.logo = r.result; salvar(); aplicarLogo(); alert('Logótipo atualizado!'); };
+  r.readAsDataURL(file);
+}
+
+function syncNuvem(manual) {
+  salvar();
+  if (manual) alert('Dados guardados e sincronizados localmente com sucesso!');
+}
+
+function backupJson() {
+  const blob = new Blob([JSON.stringify(db, null, 2)], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'backup_jotta_solution_' + new Date().toISOString().slice(0,10) + '.json';
+  a.click();
+}
+
+function restaurarJson() { document.getElementById('fileRestore').click(); }
+function lerRestore(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+  const r = new FileReader();
+  r.onload = () => {
+    try {
+      db = JSON.parse(r.result);
+      salvar();
+      renderTudo();
+      alert('Backup restaurado com sucesso!');
+    } catch { alert('Ficheiro de backup inválido.'); }
+  };
+  r.readAsText(file);
+}
+
+function addDoc() {
+  const tipo = document.getElementById('docTipo').value;
+  const cli = document.getElementById('docCliente').value.trim();
+  const desc = document.getElementById('docDesc').value.trim();
+  const val = parseFloat(document.getElementById('docValor').value);
+  if (!cli || !val) return alert('Preencha o cliente e o valor.');
+  db.docs.unshift({ id: Date.now(), data: new Date().toLocaleDateString('pt-PT'), num: (db.docs.length + 1).toString().padStart(4, '0'), tipo, cli, desc, val, estado: tipo === 'Fatura-Recibo' ? 'Pago' : 'Pendente' });
+  if (tipo === 'Fatura-Recibo') {
+    db.fin.unshift({ id: Date.now()+1, data: new Date().toLocaleDateString('pt-PT'), conta: 'Moza Banco (Principal)', tipo: 'Entrada', desc: tipo + ' - ' + cli, val });
+  }
+  logAudit('Emitiu ' + tipo + ' para ' + cli);
+  document.getElementById('docCliente').value = ''; document.getElementById('docDesc').value = ''; document.getElementById('docValor').value = '';
+  renderTudo();
+}
+
+function pagarDoc(id) {
+  const d = db.docs.find(x => x.id === id);
+  if (!d || d.estado === 'Pago') return;
+  d.estado = 'Pago';
+  db.fin.unshift({ id: Date.now(), data: new Date().toLocaleDateString('pt-PT'), conta: 'Moza Banco (Principal)', tipo: 'Entrada', desc: 'Recebimento ' + d.tipo + ' #' + d.num + ' (' + d.cli + ')', val: d.val });
+  logAudit('Confirmou pagamento de ' + d.tipo + ' #' + d.num);
+  renderTudo();
+}
+
+function addProp() {
+  const cli = document.getElementById('propCli').value.trim();
+  const tit = document.getElementById('propTit').value.trim();
+  const val = parseFloat(document.getElementById('propVal').value);
+  const fases = document.getElementById('propFases').value.trim();
+  if (!cli || !tit) return alert('Preencha cliente e título.');
+  db.propostas.unshift({ id: Date.now(), data: new Date().toLocaleDateString('pt-PT'), cli, tit, val: val || 0, fases });
+  logAudit('Criou proposta: ' + tit);
+  document.getElementById('propCli').value = ''; document.getElementById('propTit').value = ''; document.getElementById('propVal').value = ''; document.getElementById('propFases').value = '';
+  renderTudo();
+}
+
+function addCF() {
+  const tipo = document.getElementById('cfTipo').value;
+  const nome = document.getElementById('cfNome').value.trim();
+  const nuit = document.getElementById('cfNuit').value.trim();
+  const tel = document.getElementById('cfTel').value.trim();
+  if (!nome) return alert('Informe o nome.');
+  db.cf.unshift({ id: Date.now(), tipo, nome, nuit, tel });
+  logAudit('Registou ' + tipo + ': ' + nome);
+  document.getElementById('cfNome').value = ''; document.getElementById('cfNuit').value = ''; document.getElementById('cfTel').value = '';
+  renderTudo();
+}
+
+function addObra() {
+  const nome = document.getElementById('obNome').value.trim();
+  const cli = document.getElementById('obCli').value.trim();
+  const orc = parseFloat(document.getElementById('obOrc').value) || 0;
+  const gasto = parseFloat(document.getElementById('obGasto').value) || 0;
+  if (!nome) return alert('Informe o nome da obra.');
+  db.obras.unshift({ id: Date.now(), nome, cli, orc, gasto, estado: 'Em Curso' });
+  logAudit('Adicionou obra: ' + nome);
+  document.getElementById('obNome').value = ''; document.getElementById('obCli').value = ''; document.getElementById('obOrc').value = ''; document.getElementById('obGasto').value = '0';
+  renderTudo();
+}
+
+function addGastoObra(id) {
+  const v = parseFloat(prompt('Valor do gasto a adicionar (MT):'));
+  if (!v) return;
+  const o = db.obras.find(x => x.id === id);
+  if (o) {
+    o.gasto += v;
+    db.fin.unshift({ id: Date.now(), data: new Date().toLocaleDateString('pt-PT'), conta: 'Moza Banco (Principal)', tipo: 'Saída', desc: 'Custo Obra: ' + o.nome, val: v });
+    logAudit('Lançou gasto de ' + fmt(v) + ' na obra ' + o.nome);
+    renderTudo();
+  }
+}
+
+function addStock() {
+  const nome = document.getElementById('stNome').value.trim();
+  const qtd = parseInt(document.getElementById('stQtd').value) || 0;
+  const min = parseInt(document.getElementById('stMin').value) || 0;
+  const preco = parseFloat(document.getElementById('stPreco').value) || 0;
+  if (!nome) return alert('Informe o material.');
+  db.stock.unshift({ id: Date.now(), nome, qtd, min, preco });
+  logAudit('Adicionou material ao stock: ' + nome);
+  document.getElementById('stNome').value = ''; document.getElementById('stQtd').value = ''; document.getElementById('stPreco').value = '';
+  renderTudo();
+}
+
+function movStock(id, delta) {
+  const s = db.stock.find(x => x.id === id);
+  if (s) { s.qtd = Math.max(0, s.qtd + delta); logAudit('Atualizou stock de ' + s.nome + ' (' + (delta>0?'+':'') + delta + ')'); renderTudo(); }
+}
+
+function addFin() {
+  const tipo = document.getElementById('finTipo').value;
+  const conta = document.getElementById('finConta').value;
+  const desc = document.getElementById('finDesc').value.trim();
+  const val = parseFloat(document.getElementById('finVal').value);
+  if (!desc || !val) return alert('Preencha descrição e valor.');
+  db.fin.unshift({ id: Date.now(), data: new Date().toLocaleDateString('pt-PT'), conta, tipo, desc, val });
+  logAudit('Lançou ' + tipo + ' de ' + fmt(val) + ' (' + desc + ')');
+  document.getElementById('finDesc').value = ''; document.getElementById('finVal').value = '';
+  renderTudo();
+}
+
+function addFunc() {
+  const nome = document.getElementById('rhNome').value.trim();
+  const cargo = document.getElementById('rhCargo').value.trim();
+  const user = document.getElementById('rhUser').value.trim();
+  const pass = document.getElementById('rhPass').value.trim();
+  const sal = parseFloat(document.getElementById('rhSal').value) || 0;
+  const conta = document.getElementById('rhConta').value.trim();
+  if (!nome || !user) return alert('Preencha nome e utilizador.');
+  db.funcionarios.unshift({ id: Date.now(), nome, cargo, user, pass: pass || '1234', sal, conta });
+  logAudit('Registou trabalhador: ' + nome);
+  ['rhNome','rhCargo','rhUser','rhPass','rhSal','rhConta'].forEach(i => document.getElementById(i).value = '');
+  renderTudo();
+}
+
+function pagarSalario(id) {
+  const f = db.funcionarios.find(x => x.id === id);
+  if (!f) return;
+  const mes = prompt('Mês de referência (ex: Dezembro 2026):', new Date().toLocaleDateString('pt-PT', { month: 'long', year: 'numeric' }));
+  if (!mes) return;
+  const inss = f.sal * 0.03;
+  const irps = 0;
+  const liq = f.sal - inss - irps;
+  db.salarios.unshift({ id: Date.now(), funcId: f.id, mes, base: f.sal, inss, irps, liq, conta: f.conta || 'Moza Banco', estado: 'Pago', data: new Date().toLocaleDateString('pt-PT') });
+  db.fin.unshift({ id: Date.now()+1, data: new Date().toLocaleDateString('pt-PT'), conta: 'Moza Banco (Principal)', tipo: 'Saída', desc: 'Salário ' + f.nome + ' (' + mes + ')', val: liq });
+  logAudit('Pagou salário de ' + f.nome + ' (' + mes + ')');
+  renderTudo();
+}
+
+function addRel() {
+  const tit = document.getElementById('relTit').value.trim();
+  const txt = document.getElementById('relTxt').value.trim();
+  if (!tit || !txt) return alert('Preencha título e conteúdo.');
+  db.relatorios.unshift({ id: Date.now(), data: new Date().toLocaleDateString('pt-PT'), tit, txt, autor: sessao.user });
+  logAudit('Criou relatório: ' + tit);
+  document.getElementById('relTit').value = ''; document.getElementById('relTxt').value = '';
+  renderTudo();
+}
+
+function addOperador() {
+  const nome = document.getElementById('opNewNome').value.trim();
+  const user = document.getElementById('opNewU').value.trim();
+  const pass = document.getElementById('opNewP').value.trim();
+  if (!nome || !user || !pass) return alert('Preencha todos os campos do operador.');
+  db.operadores.push({ id: Date.now(), nome, user, pass });
+  logAudit('Criou operador: ' + user);
+  document.getElementById('opNewNome').value = ''; document.getElementById('opNewU').value = ''; document.getElementById('opNewP').value = '';
+  renderTudo();
+}
+
+function delItem(lista, id) {
+  if (!confirm('Tem a certeza que deseja eliminar este registo?')) return;
+  db[lista] = db[lista].filter(x => x.id !== id);
+  logAudit('Removeu registo de ' + lista);
+  renderTudo();
+}
+
+function renderTudo() {
+  let entradas = 0, saidas = 0, moza = 0;
+  db.fin.forEach(m => {
+    if (m.tipo === 'Entrada') { entradas += m.val; if (m.conta.includes('Moza')) moza += m.val; }
+    else { saidas += m.val; if (m.conta.includes('Moza')) moza -= m.val; }
+  });
+  document.getElementById('dTotal').textContent = fmt(entradas - saidas);
+  document.getElementById('dMoza').textContent = fmt(moza);
+  document.getElementById('dSaidas').textContent = fmt(saidas);
+  document.getElementById('dCont').textContent = db.obras.length + ' / ' + db.funcionarios.length;
+
+  const baixos = db.stock.filter(s => s.qtd <= s.min);
+  const al = document.getElementById('alertaStock');
+  if (baixos.length) {
+    al.classList.remove('hidden');
+    al.innerHTML = '⚠️ <b>Stock Baixo:</b> ' + baixos.map(b => b.nome + ' (' + b.qtd + ' un.)').join(', ');
+  } else { al.classList.add('hidden'); }
+
+  const maxFin = Math.max(entradas, saidas, 1);
+  document.getElementById('grafFin').innerHTML = `
+    <div style="margin-bottom:10px"><small>Entradas: <b>${fmt(entradas)}</b></small><div class="bar-bg"><div class="bar-fill" style="width:${(entradas/maxFin)*100}%;background:#059669"></div></div></div>
+    <div><small>Saídas: <b>${fmt(saidas)}</b></small><div class="bar-bg"><div class="bar-fill" style="width:${(saidas/maxFin)*100}%;background:#dc2626"></div></div></div>`;
+
+  document.getElementById('grafObras').innerHTML = db.obras.length ? db.obras.slice(0, 5).map(o => {
+    const pct = o.orc ? Math.min(100, (o.gasto / o.orc) * 100) : 0;
+    return `<div style="margin-bottom:8px"><small>${o.nome} (${fmt(o.gasto)} / ${fmt(o.orc)})</small><div class="bar-bg"><div class="bar-fill" style="width:${pct}%;background:${pct>90?'#dc2626':'#2563eb'}"></div></div></div>`;
+  }).join('') : '<small style="color:#64748b">Nenhuma obra registada.</small>';
+
+  document.getElementById('tDocs').innerHTML = db.docs.map(d => `<tr><td>${d.data}</td><td>${d.tipo}</td><td>#${d.num}</td><td>${d.cli}</td><td>${d.desc}</td><td class="right">${fmt(d.val)}</td><td><span class="badge ${d.estado==='Pago'?'b-ok':'b-warn'}">${d.estado}</span></td><td>${d.estado!=='Pago'?`<button type="button" onclick="pagarDoc(${d.id})" class="btn btn-green btn-sm">Receber</button> `:''}<button type="button" onclick="delItem('docs',${d.id})" class="btn btn-red btn-sm">X</button></td></tr>`).join('');
+
+  document.getElementById('tProps').innerHTML = db.propostas.map(p => `<tr><td>${p.data}</td><td>${p.cli}</td><td><b>${p.tit}</b></td><td>${p.fases}</td><td class="right">${fmt(p.val)}</td><td><button type="button" onclick="delItem('propostas',${p.id})" class="btn btn-red btn-sm">X</button></td></tr>`).join('');
+
+  document.getElementById('tCF').innerHTML = db.cf.map(c => `<tr><td>${c.tipo}</td><td><b>${c.nome}</b></td><td>${c.nuit||'-'}</td><td>${c.tel||'-'}</td><td><button type="button" onclick="delItem('cf',${c.id})" class="btn btn-red btn-sm">X</button></td></tr>`).join('');
+
+  document.getElementById('tObras').innerHTML = db.obras.map(o => `<tr><td><b>${o.nome}</b></td><td>${o.cli}</td><td class="right">${fmt(o.orc)}</td><td class="right">${fmt(o.gasto)}</td><td><span class="badge b-ok">${o.estado}</span></td><td><button type="button" onclick="addGastoObra(${o.id})" class="btn btn-out btn-sm">+ Gasto</button> <button type="button" onclick="delItem('obras',${o.id})" class="btn btn-red btn-sm">X</button></td></tr>`).join('');
+
+  document.getElementById('tStock').innerHTML = db.stock.map(s => `<tr><td><b>${s.nome}</b></td><td class="right">${s.qtd}</td><td class="right">${s.min}</td><td class="right">${fmt(s.preco)}</td><td><span class="badge ${s.qtd<=s.min?'b-err':'b-ok'}">${s.qtd<=s.min?'Repor':'OK'}</span></td><td><button type="button" onclick="movStock(${s.id},1)" class="btn btn-out btn-sm">+1</button> <button type="button" onclick="movStock(${s.id},-1)" class="btn btn-out btn-sm">-1</button> <button type="button" onclick="delItem('stock',${s.id})" class="btn btn-red btn-sm">X</button></td></tr>`).join('');
+
+  document.getElementById('tFin').innerHTML = db.fin.map(m => `<tr><td>${m.data}</td><td>${m.conta}</td><td><span class="badge ${m.tipo==='Entrada'?'b-ok':'b-err'}">${m.tipo}</span></td><td>${m.desc}</td><td class="right">${fmt(m.val)}</td><td><button type="button" onclick="delItem('fin',${m.id})" class="btn btn-red btn-sm">X</button></td></tr>`).join('');
+
+  document.getElementById('tMovsAll').innerHTML = db.fin.map(m => `<tr><td>${m.data}</td><td>${m.conta}</td><td>${m.tipo}</td><td>${m.desc}</td><td class="right">${fmt(m.val)}</td></tr>`).join('');
+
+  document.getElementById('tRH').innerHTML = db.funcionarios.map(f => `<tr><td><b>${f.nome}</b></td><td>${f.cargo}</td><td>${f.user}</td><td class="right">${fmt(f.sal)}</td><td>${f.conta||'-'}</td><td><button type="button" onclick="pagarSalario(${f.id})" class="btn btn-green btn-sm">💵 Pagar Salário</button> <button type="button" onclick="delItem('funcionarios',${f.id})" class="btn btn-red btn-sm">X</button></td></tr>`).join('');
+
+  document.getElementById('listaRel').innerHTML = db.relatorios.map(r => `<div class="card"><div style="display:flex;justify-content:space-between"><h4>${r.tit}</h4><small>${r.data} (${r.autor})</small></div><p style="margin-top:6px;font-size:13px;white-space:pre-line">${r.txt}</p></div>`).join('');
+
+  document.getElementById('tOps').innerHTML = db.operadores.map(o => `<tr><td>${o.nome}</td><td>${o.user}</td><td><button type="button" onclick="delItem('operadores',${o.id})" class="btn btn-red btn-sm">Remover</button></td></tr>`).join('');
+
+  document.getElementById('tAudit').innerHTML = db.audit.map(a => `<tr><td>${a.data}</td><td><b>${a.user}</b></td><td>${a.acao}</td></tr>`).join('');
+}
+
+function renderPortalFunc(f) {
+  document.getElementById('pfInfo').textContent = f.nome + ' — ' + (f.cargo || 'Colaborador');
+  document.getElementById('pfConta').textContent = 'Conta / NIB: ' + (f.conta || 'Não registada');
+  const meus = db.salarios.filter(s => s.funcId === f.id);
+  document.getElementById('tPortalFunc').innerHTML = meus.length ? meus.map(s => `<tr><td>${s.mes}</td><td class="right">${fmt(s.base)}</td><td class="right">${fmt(s.inss)}</td><td class="right">${fmt(s.irps)}</td><td class="right"><b>${fmt(s.liq)}</b></td><td>${s.conta}</td><td><span class="badge b-ok">${s.estado}</span></td><td>${s.data}</td><td><button type="button" onclick="window.print()" class="btn btn-out btn-sm">🖨️</button></td></tr>`).join('') : '<tr><td colspan="9">Nenhum pagamento registado ainda.</td></tr>';
+}
+</script>
+</body>
+</html>
