@@ -70,7 +70,6 @@
   </div>
 </div>
 
-<!-- PORTAL EXCLUSIVO DO FUNCIONÁRIO -->
 <div id="portalFunc" class="hidden" style="max-width:850px;margin:20px auto;padding:16px">
   <div class="card" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;border-left:5px solid #059669">
     <div>
@@ -92,7 +91,6 @@
   </div>
 </div>
 
-<!-- SISTEMA PRINCIPAL (ADMIN & OPERADOR) -->
 <div id="app" class="layout hidden">
   <aside class="no-print">
     <div>
@@ -135,7 +133,6 @@
       <button onclick="window.print()" class="btn btn-blue">🖨️ Imprimir</button>
     </div>
 
-    <!-- PAINEL GERAL -->
     <section id="sec-dash" class="sec">
       <div id="alertaStock" class="card hidden" style="border-left:4px solid #dc2626;background:#fef2f2;color:#991b1b;font-size:13px"></div>
       <div class="grid-4">
@@ -145,4 +142,6 @@
         <div class="card"><small>Obras / Trabalhadores</small><h3 id="dCont" style="margin-top:4px">0 / 0</h3></div>
       </div>
       <div class="grid-2">
-        <div class="card" id="cardGrafFin"><h4 style="margin-bottom:10px">📈 Controlo Financeiro (Entradas vs Saídas)</h4><div id="grafFin"></div></div>
+        <div class="card"><h4 style="margin-bottom:10px">📈 Controlo Financeiro (Entradas vs Saídas)</h4><div id="grafFin"></div></div>
+        <div class="card"><h4 style="margin-bottom:10px">🏗️ Orçamento vs Gasto por Obra</h4><div id="grafObras"></div></div>
+      </div>
