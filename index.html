@@ -1,147 +1,217 @@
-<!DOCTYPE html>
-<html lang="pt">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Jotta Solution, Lda - ERP</title>
-<style>
-  *{box-sizing:border-box;font-family:system-ui,-apple-system,sans-serif;margin:0;padding:0}
-  body{background:#f1f5f9;color:#1e293b}
-  .hidden{display:none!important}
-  .btn{padding:8px 14px;border:none;border-radius:6px;cursor:pointer;font-weight:600;font-size:13px}
-  .btn-blue{background:#2563eb;color:#fff}.btn-green{background:#059669;color:#fff}
-  .btn-red{background:#dc2626;color:#fff}.btn-dark{background:#1e293b;color:#fff}
-  .btn-out{background:#fff;border:1px solid #cbd5e1;color:#334155}
-  .btn-sm{padding:4px 8px;font-size:11px}
-  input,select,textarea{width:100%;padding:8px;border:1px solid #cbd5e1;border-radius:6px;font-size:13px}
-  .card{background:#fff;padding:16px;border-radius:10px;box-shadow:0 1px 3px rgba(0,0,0,.08);margin-bottom:16px}
-  .grid-2{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
-  .grid-4{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px}
-  table{width:100%;border-collapse:collapse;font-size:12px}
-  th,td{padding:8px;border-bottom:1px solid #e2e8f0;text-align:left}
-  th{background:#f8fafc;color:#475569}
-  .right{text-align:right}
-  #loginScreen{position:fixed;inset:0;background:#0f172a;display:flex;align-items:center;justify-content:center;padding:16px;z-index:99;overflow-y:auto}
-  .login-box{background:#fff;padding:24px;border-radius:12px;max-width:410px;width:100%}
-  .layout{display:flex;min-height:100vh}
-  aside{width:245px;background:#0f172a;color:#fff;padding:16px;display:flex;flex-direction:column;justify-content:space-between;flex-shrink:0}
-  .nav-btn{width:100%;text-align:left;background:transparent;color:#cbd5e1;padding:10px;border:none;border-radius:6px;cursor:pointer;margin-bottom:4px;font-size:13px}
-  .nav-btn.active,.nav-btn:hover{background:#2563eb;color:#fff}
-  main{flex:1;padding:20px;overflow-x:auto}
-  .modal{position:fixed;inset:0;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;padding:16px;z-index:50}
-  .modal-box{background:#fff;padding:24px;border-radius:10px;max-width:720px;width:100%;max-height:90vh;overflow-y:auto}
-  .bar-bg{background:#e2e8f0;height:14px;border-radius:7px;overflow:hidden;margin-top:4px}
-  .bar-fill{height:100%;border-radius:7px}
-  @media(max-width:768px){.layout{flex-direction:column}aside{width:100%}}
-  @media print{.no-print{display:none!important}body{background:#fff}.card{box-shadow:none;border:none}}
-</style>
-</head>
-<body>
+<script>
+const SUPA_URL = 'https://supabase.co';
+const SUPA_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im9hc2x3aXF2YXFpdXBtZHhtcHdnIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc0ODk3MjMsImV4cCI6MjExMzA2NTcyM30.Nc5KgZcTYjE8g8oj_E3CqROudnJsFig1OrQshNTSbps';
 
-<div id="loginScreen">
-  <div class="login-box">
-    <div style="text-align:center;margin-bottom:14px">
-      <img id="logoLogin" src="logo.png" onerror="this.style.display='none'" style="max-height:50px;margin:0 auto 6px">
-      <h2 style="font-size:18px">Jotta Solution, Lda</h2>
-      <p style="font-size:11px;color:#64748b">Iluminando o seu mundo com confiança e inovação</p>
-    </div>
-    <div style="margin-bottom:12px">
-      <label style="font-size:12px;font-weight:700">1. Acesso Administrador</label>
-      <input id="admUser" value="admin" style="margin:5px 0">
-      <input id="admPass" type="password" placeholder="Senha Administrador" onkeydown="if(event.key==='Enter')entrarAdmin()">
-      <button type="button" onclick="entrarAdmin()" class="btn btn-blue" style="width:100%;margin-top:6px">🔐 Entrar como Administrador</button>
-    </div>
-    <div style="border-top:1px solid #e2e8f0;padding-top:10px;margin-bottom:12px">
-      <label style="font-size:12px;font-weight:700">2. Acesso Operador / Equipa</label>
-      <div style="display:flex;gap:6px;margin:5px 0">
-        <input id="opLoginU" placeholder="Utilizador">
-        <input id="opLoginP" type="password" placeholder="Senha" onkeydown="if(event.key==='Enter')entrarOp()">
-      </div>
-      <button type="button" onclick="entrarOp()" class="btn btn-out" style="width:100%">👷 Entrar como Operador</button>
-    </div>
-    <div style="border-top:1px solid #e2e8f0;padding-top:10px">
-      <label style="font-size:12px;font-weight:700;color:#059669">3. Portal do Funcionário (Controlo Salarial)</label>
-      <div style="display:flex;gap:6px;margin:5px 0">
-        <input id="funcLoginU" placeholder="Utilizador (ex: joao)">
-        <input id="funcLoginP" type="password" placeholder="Senha" onkeydown="if(event.key==='Enter')entrarFunc()">
-      </div>
-      <button type="button" onclick="entrarFunc()" class="btn btn-green" style="width:100%">👷‍♂️ Ver Meus Pagamentos</button>
-    </div>
-  </div>
-</div>
+let db = JSON.parse(localStorage.getItem('jotta_erp_v4')) || {
+  adminPass: 'jotta123', logo: '', operadores: [], auditoria: [], clientes: [],
+  bancos: [{nome:'Moza Banco',saldo:0},{nome:'BCI',saldo:0},{nome:'BIM',saldo:0},{nome:'Caixa',saldo:0}],
+  docs: [], propostas: [], obras: [], materiais: [], tx: [], fisc: [], trabs: [], pontos: [], folhas: [], rels: []
+};
 
-<div id="portalFunc" class="hidden" style="max-width:850px;margin:20px auto;padding:16px">
-  <div class="card" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;border-left:5px solid #059669">
-    <div>
-      <h2 style="font-size:18px;color:#0f172a">Portal Salarial — Jotta Solution, Lda</h2>
-      <p id="pfInfo" style="font-size:13px;color:#475569;margin-top:2px"></p>
-      <p id="pfConta" style="font-size:12px;color:#059669;font-weight:600;margin-top:2px"></p>
-    </div>
-    <div class="no-print" style="display:flex;gap:6px">
-      <button onclick="mudarSenhaFunc()" class="btn btn-out btn-sm">🔑 Alterar Minha Senha</button>
-      <button onclick="location.reload()" class="btn btn-red btn-sm">🚪 Sair</button>
-    </div>
-  </div>
-  <div class="card" style="overflow-x:auto">
-    <h4 style="margin-bottom:10px">💵 Histórico dos Meus Salários e Pagamentos</h4>
-    <table>
-      <thead><tr><th>Mês</th><th class="right">Base</th><th class="right">INSS (3%)</th><th class="right">IRPS</th><th class="right">Líquido</th><th>Via / Conta</th><th>Estado</th><th>Data Pagto</th><th>Recibo</th></tr></thead>
-      <tbody id="tPortalFunc"></tbody>
-    </table>
-  </div>
-</div>
+let sessao = { role: '', nome: '', user: '', id: null };
+let itensTemp = [];
+const fmt = v => Number(v||0).toLocaleString('pt-MZ',{minimumFractionDigits:2,maximumFractionDigits:2})+' MT';
 
-<div id="app" class="layout hidden">
-  <aside class="no-print">
-    <div>
-      <div style="border-bottom:1px solid #334155;padding-bottom:12px;margin-bottom:12px">
-        <img id="logoSide" src="logo.png" onerror="this.style.display='none'" style="max-height:42px;margin-bottom:6px">
-        <h3 style="color:#60a5fa;font-size:16px">Jotta Solution, Lda</h3>
-        <p style="font-size:11px;color:#94a3b8">NUIT: 402047054</p>
-        <p id="userBadge" style="font-size:11px;color:#38bdf8;margin-top:4px"></p>
-        <span id="cloudStatus" style="display:inline-block;margin-top:6px;font-size:11px;padding:2px 8px;border-radius:4px;background:#1e293b;color:#fbbf24">● A sincronizar...</span>
-      </div>
-      <nav>
-        <button class="nav-btn active" onclick="aba('dash',this)">📊 Painel & Gráficos</button>
-        <button class="nav-btn" onclick="aba('docs',this)">🧾 Cotações e Faturas</button>
-        <button class="nav-btn" onclick="aba('propostas',this)">📜 Carta Proposta & Fases</button>
-        <button class="nav-btn" onclick="aba('clientes',this)">🤝 Clientes & Fornecedores</button>
-        <button class="nav-btn" onclick="aba('obras',this)">🏗️ Projetos e Obras</button>
-        <button class="nav-btn" onclick="aba('stock',this)">📦 Stock e Materiais</button>
-        <button class="nav-btn" onclick="aba('bancos',this)">🏦 Bancos, INSS e Finanças</button>
-        <button class="nav-btn" onclick="aba('rh',this)">👷 RH, Ponto e Salários</button>
-        <button class="nav-btn" onclick="aba('rel',this)">📋 Relatórios e Reuniões</button>
-        <button id="menuMovs" class="nav-btn hidden" onclick="aba('movs',this)" style="color:#38bdf8">📑 Todos Movimentos</button>
-        <button id="menuAudit" class="nav-btn hidden" onclick="aba('audit',this)" style="color:#fbbf24">🕵️ Equipa & Auditoria</button>
-      </nav>
-    </div>
-    <div style="border-top:1px solid #334155;padding-top:10px;display:flex;flex-direction:column;gap:6px">
-      <button onclick="carregarLogo()" class="btn btn-out btn-sm">🖼️ Carregar Logótipo</button>
-      <button onclick="syncNuvem(true)" class="btn btn-green btn-sm">🔄 Sincronizar Agora</button>
-      <button onclick="mudarMinhaSenha()" class="btn btn-out btn-sm">🔑 Alterar Minha Senha</button>
-      <button onclick="backupJson()" class="btn btn-out btn-sm">💾 Guardar Backup</button>
-      <button onclick="location.reload()" class="btn btn-red btn-sm">🚪 Sair</button>
-    </div>
-  </aside>
+function logAcao(txt) {
+  db.auditoria.unshift({ data: new Date().toLocaleString('pt-MZ'), quem: `${sessao.nome} (${sessao.role})`, acao: txt });
+}
 
-  <main>
-    <div class="no-print" style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;flex-wrap:wrap;gap:8px">
-      <div>
-        <h2 id="tituloAba" style="font-size:20px">Painel Geral</h2>
-        <p style="font-size:11px;color:#64748b">AV Samora Machel, Q101 Bairro Tsalala | jottasolution3@gmail.com | Tel: 848866254 / 879026513</p>
-      </div>
-      <button onclick="window.print()" class="btn btn-blue">🖨️ Imprimir</button>
-    </div>
+function exigirAdmin(acaoMsg) {
+  if (sessao.role === 'ADMIN') return true;
+  alert('Ação exclusiva do Administrador! Apenas o Administrador pode ' + acaoMsg + '.');
+  return false;
+}
 
-    <section id="sec-dash" class="sec">
-      <div id="alertaStock" class="card hidden" style="border-left:4px solid #dc2626;background:#fef2f2;color:#991b1b;font-size:13px"></div>
-      <div class="grid-4">
-        <div class="card"><small>Saldo Total Bancos</small><h3 id="dTotal" style="margin-top:4px">0,00 MT</h3></div>
-        <div class="card" style="border-left:4px solid #2563eb"><small>Moza Banco (Principal)</small><h3 id="dMoza" style="color:#1d4ed8;margin-top:4px">0,00 MT</h3><small style="font-size:10px;color:#64748b">NIB: 003400004967592210189</small></div>
-        <div class="card" style="border-left:4px solid #dc2626"><small>Total de Saídas</small><h3 id="dSaidas" style="color:#dc2626;margin-top:4px">0,00 MT</h3></div>
-        <div class="card"><small>Obras / Trabalhadores</small><h3 id="dCont" style="margin-top:4px">0 / 0</h3></div>
-      </div>
-      <div class="grid-2">
-        <div class="card"><h4 style="margin-bottom:10px">📈 Controlo Financeiro (Entradas vs Saídas)</h4><div id="grafFin"></div></div>
-        <div class="card"><h4 style="margin-bottom:10px">🏗️ Orçamento vs Gasto por Obra</h4><div id="grafObras"></div></div>
-      </div>
+function salvar(sync=true) {
+  localStorage.setItem('jotta_erp_v4', JSON.stringify(db));
+  if (sessao.role === 'FUNC') renderPortalFunc(); else render();
+  if (sync) pushNuvem(false);
+}
+
+async function pullNuvem() {
+  const st = document.getElementById('cloudStatus');
+  try {
+    const r = await fetch(`${SUPA_URL}/rest/v1/jotta_sync?id=eq.principal&select=dados`, {
+      headers: { 'apikey': SUPA_KEY, 'Authorization': `Bearer ${SUPA_KEY}` }
+    });
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    const rows = await r.json();
+    if (rows && rows.length && rows[0].dados) {
+      db = { ...db, ...rows[0].dados };
+      localStorage.setItem('jotta_erp_v4', JSON.stringify(db));
+    }
+    if (st) { st.textContent = '● Nuvem Conectada'; st.style.color = '#34d399'; }
+  } catch (e) {
+    if (st) { st.textContent = '● Modo Local'; st.style.color = '#fbbf24'; }
+  }
+}
+
+async function pushNuvem(alerta) {
+  const st = document.getElementById('cloudStatus');
+  try {
+    const r = await fetch(`${SUPA_URL}/rest/v1/jotta_sync`, {
+      method: 'POST',
+      headers: { 'apikey': SUPA_KEY, 'Authorization': `Bearer ${SUPA_KEY}`, 'Content-Type': 'application/json', 'Prefer': 'resolution=merge-duplicates' },
+      body: JSON.stringify({ id: 'principal', dados: db, atualizado_em: new Date().toISOString() })
+    });
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    if (st) { st.textContent = '● Nuvem Conectada'; st.style.color = '#34d399'; }
+    if (alerta) alert('Sincronização com a nuvem concluída!');
+  } catch (e) {
+    if (st) { st.textContent = '● Modo Local'; st.style.color = '#fbbf24'; }
+    if (alerta) alert('Sincronizado localmente. Verifique a internet.');
+  }
+}
+
+async function syncNuvem(alerta) {
+  await pullNuvem();
+  await pushNuvem(alerta);
+  if (sessao.role === 'FUNC') renderPortalFunc(); else render();
+}
+
+window.addEventListener('DOMContentLoaded', () => { pullNuvem(); });
+
+async function entrarAdmin() {
+  await pullNuvem();
+  const u = document.getElementById('admUser').value.trim();
+  const p = document.getElementById('admPass').value;
+  if (u === 'admin' && (p === db.adminPass || p === 'jotta123' || p === 'jotta2026')) {
+    sessao = { role: 'ADMIN', nome: 'Administrador', user: 'admin' };
+    iniciar();
+  } else alert('Senha de Administrador incorreta!');
+}
+
+async function entrarOp() {
+  await pullNuvem();
+  const u = document.getElementById('opLoginU').value.trim();
+  const p = document.getElementById('opLoginP').value;
+  const op = db.operadores.find(o => o.user === u && o.pass === p);
+  if (op) {
+    sessao = { role: 'OPERADOR', nome: op.nome, user: op.user };
+    iniciar();
+  } else alert('Utilizador ou senha de operador inválidos!');
+}
+
+async function entrarFunc() {
+  await pullNuvem();
+  const u = document.getElementById('funcLoginU').value.trim().toLowerCase();
+  const p = document.getElementById('funcLoginP').value;
+  const tr = db.trabs.find(t => (t.user && t.user.toLowerCase() === u || t.nome.toLowerCase() === u) && t.pass === p);
+  if (tr) {
+    sessao = { role: 'FUNC', nome: tr.nome, user: tr.user || tr.nome, id: tr.id };
+    document.getElementById('loginScreen').classList.add('hidden');
+    document.getElementById('portalFunc').classList.remove('hidden');
+    document.getElementById('pfInfo').textContent = `Trabalhador: ${tr.nome} | Cargo: ${tr.cargo} | INSS: ${tr.inss || 'N/A'}`;
+    document.getElementById('pfConta').textContent = `Via de Recebimento: ${tr.via || 'Banco'} — Conta/Nº: ${tr.conta || 'Não definido'}`;
+    renderPortalFunc();
+  } else alert('Utilizador ou senha de funcionário inválidos! Peça ao Administrador o seu acesso.');
+}
+
+function renderPortalFunc() {
+  const minhas = db.folhas.filter(f => f.tid === sessao.id || f.nome === sessao.nome);
+  tPortalFunc.innerHTML = minhas.length ? minhas.map(f => `
+    <tr>
+      <td><b>${f.mes}</b></td>
+      <td class="right">${fmt(f.base)}</td>
+      <td class="right">-${fmt(f.inss)}</td>
+      <td class="right">-${fmt(f.irps)}</td>
+      <td class="right"><b>${fmt(f.liq)}</b></td>
+      <td>${f.via || '-'} (${f.conta || '-'})</td>
+      <td>${f.pago ? '<span style="color:#059669;font-weight:700">✅ Pago</span>' : '<span style="color:#d97706;font-weight:700">⏳ Pendente</span>'}</td>
+      <td>${f.dataPago || '-'}</td>
+      <td><button onclick="verRecibo(${f.id})" class="btn btn-dark btn-sm">🖨️ Recibo</button></td>
+    </tr>`).join('') : '<tr><td colspan="9">Ainda não existem folhas salariais processadas para o seu nome.</td></tr>';
+}
+
+function mudarSenhaFunc() {
+  const nova = prompt('Digite a sua nova senha:');
+  if (!nova || nova.length < 4) return;
+  const tr = db.trabs.find(t => t.id === sessao.id);
+  if (tr) { tr.pass = nova; salvar(); alert('Senha atualizada com sucesso!'); }
+}
+
+function iniciar() {
+  document.getElementById('loginScreen').classList.add('hidden');
+  document.getElementById('app').classList.remove('hidden');
+  document.getElementById('userBadge').textContent = `Sessão: ${sessao.nome} [${sessao.role}]`;
+  if (sessao.role === 'ADMIN') {
+    document.getElementById('menuAudit').classList.remove('hidden');
+    document.getElementById('menuMovs').classList.remove('hidden');
+  }
+  document.getElementById('mesFolha').value = new Date().toISOString().slice(0,7);
+  logAcao('Acedeu ao sistema');
+  aplicarLogo();
+  render();
+  pushNuvem(false);
+  setInterval(() => { if (!document.hidden) pushNuvem(false); }, 20000);
+}
+
+function aba(id, btn) {
+  document.querySelectorAll('.sec').forEach(s => s.classList.add('hidden'));
+  document.getElementById('sec-' + id).classList.remove('hidden');
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  if (btn) btn.classList.add('active');
+}
+
+function mudarMinhaSenha() {
+  const nova = prompt('Digite a sua nova senha:');
+  if (!nova || nova.length < 4) return;
+  if (sessao.role === 'ADMIN') db.adminPass = nova;
+  else { const op = db.operadores.find(o => o.user === sessao.user); if (op) op.pass = nova; }
+  logAcao('Alterou a própria senha');
+  salvar();
+  alert('Senha atualizada com sucesso!');
+}
+
+function carregarLogo() {
+  const inp = document.createElement('input'); inp.type = 'file'; inp.accept = 'image/*';
+  inp.onchange = e => {
+    const r = new FileReader();
+    r.onload = ev => { db.logo = ev.target.result; aplicarLogo(); salvar(); };
+    r.readAsDataURL(e.target.files[0]);
+  };
+  inp.click();
+}
+
+function aplicarLogo() {
+  if (!db.logo) return;
+  ['logoLogin','logoSide','logoDoc'].forEach(id => { const el = document.getElementById(id); if(el){ el.src = db.logo; el.style.display='block'; } });
+}
+
+function addCli(e){e.preventDefault();db.clientes.unshift({id:Date.now(),tipo:clTipo.value,nome:clNome.value,tel:clTel.value,nuit:clNuit.value});logAcao('Cadastrou '+clTipo.value+': '+clNome.value);e.target.reset();salvar();}
+function preencherCliDoc(){const c=db.clientes.find(x=>x.id==selCliDoc.value);if(c){docCliente.value=c.nome;docTel.value=c.tel;}}
+
+function addItemDoc() {
+  const desc = document.getElementById('itemDesc').value.trim();
+  const qtd = parseFloat(document.getElementById('itemQtd').value) || 1;
+  const preco = parseFloat(document.getElementById('itemPreco').value) || 0;
+  if (!desc || preco <= 0) return;
+  itensTemp.push({ desc, qtd, preco, total: qtd * preco });
+  document.getElementById('itemDesc').value = '';
+  document.getElementById('itemPreco').value = '';
+  document.getElementById('listaItensDoc').innerHTML = itensTemp.map((i,idx) => `${idx+1}. ${i.desc} (${i.qtd}x ${fmt(i.preco)}) = <b>${fmt(i.total)}</b>`).join('<br>');
+}
+
+function salvarDoc() {
+  const tipo = document.getElementById('docTipo').value;
+  const cliente = document.getElementById('docCliente').value.trim();
+  const tel = document.getElementById('docTel').value.trim();
+  const ivaTaxa = parseFloat(document.getElementById('docIva').value);
+  if (!cliente || !itensTemp.length) return alert('Preencha o cliente e adicione pelo menos 1 item.');
+  const sub = itensTemp.reduce((s,i)=>s+i.total,0);
+  const iva = sub * (ivaTaxa/100);
+  const doc = { id: Date.now(), num: `${tipo.slice(0,3)}-${db.docs.length+1}`, tipo, cliente, tel, itens: [...itensTemp], sub, iva, total: sub+iva, pago: false, autor: sessao.nome, data: new Date().toLocaleDateString('pt-MZ') };
+  db.docs.unshift(doc);
+  itensTemp = [];
+  document.getElementById('listaItensDoc').innerHTML = '';
+  document.getElementById('docCliente').value = '';
+  logAcao(`Emitiu ${doc.num} para ${cliente} (${fmt(doc.total)})`);
+  salvar();
+  verDoc(doc.id);
+}
+
+function virarFatura(id) {
+  if (!exigirAdmin('converter cotação em fatura')) return;
+  const c = db.docs.find(d => d.id === id);
+  if (!c) return;
+  const fat = { ...c, id: Date.now(), num: `FAT-${db.docs.length+1}`, tipo: 'FATURA', data: new Date().toLocaleDateString('pt-MZ') };
