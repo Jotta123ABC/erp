@@ -58,10 +58,20 @@
     aside{width:100%}
   }
   @media print{
-    .no-print,#loginScreen,.layout>aside,.modal{display:none!important}
-    body{background:#fff}
-    .card{box-shadow:none;border:none}
-    #printArea{display:block!important;position:static;background:#fff}
+    .no-print,#loginScreen,.layout>aside,#portalFunc>.card:first-child{display:none!important}
+    body{background:#fff;margin:0;padding:0}
+    .card{box-shadow:none;border:none;padding:0}
+    #modalPrint:not(.hidden){
+      display:block!important;position:static!important;background:#fff!important;padding:0!important;
+    }
+    #modalPrint:not(.hidden) .modal-box{
+      max-width:100%!important;max-height:none!important;box-shadow:none!important;padding:0!important;overflow:visible!important;
+    }
+    #printArea{display:block!important;padding-bottom:84px}
+    .rodape-bancario{
+      position:fixed;bottom:0;left:0;right:0;
+      border-top:2px solid #0f172a;background:#f8fafc;padding:10px;text-align:center;font-size:12px;
+    }
   }
 </style>
 </head>
@@ -180,7 +190,7 @@
         <h2 id="tabTitle">Painel & Gráficos</h2>
         <p style="font-size:11px;color:var(--muted)">AV Samora Machel, Q101 Bairro Tsalala | jottasolution3@gmail.com | Tel: 848866254 / 879026513 | NIB Moza: 003400004967592210189</p>
       </div>
-      <button onclick="window.print()" class="btn btn-blue btn-sm">🖨️ Imprimir</button>
+      <button onclick="imprimirPaginaAtual()" class="btn btn-blue btn-sm">🖨️ Imprimir</button>
     </div>
 
     <div id="stockAlertBox" class="alert-box hidden no-print"></div>
@@ -226,7 +236,8 @@
           <div><label>E-mail</label><input id="docEmail" placeholder="cliente@exemplo.com"></div>
         </div>
         <div class="flex" style="margin-bottom:8px">
-          <input id="itemDesc" placeholder="Descrição do item" style="flex:3;min-width:180px">
+          <input id="itemDesc" list="listaProdutosStock" oninput="autoPreencherProdutoDoc()" onchange="autoPreencherProdutoDoc()" placeholder="Escreva o código ou nome do produto..." style="flex:3;min-width:180px">
+          <datalist id="listaProdutosStock"></datalist>
           <input id="itemQtd" type="number" step="0.01" value="1" placeholder="Qtd" style="width:90px">
           <input id="itemPreco" type="number" step="0.01" placeholder="Preço (MT)" style="width:130px">
           <button type="button" onclick="addItemDoc()" class="btn btn-dark">+ Item</button>
@@ -313,12 +324,13 @@
         <div class="card">
           <h4 style="margin-bottom:10px">📦 Cadastrar Material</h4>
           <form onsubmit="addMat(event)" class="grid-2">
+            <input id="mCod" placeholder="Código (ex: CAB-01)" required>
             <input id="mNome" placeholder="Nome do material" required>
             <input id="mUn" placeholder="Unidade (m, cx, un)" value="un" required>
             <input id="mPr" type="number" step="0.01" placeholder="Preço unit. (MT)" required>
             <input id="mQt" type="number" step="0.01" placeholder="Qtd inicial" required>
             <input id="mMin" type="number" step="0.01" placeholder="Stock mínimo" value="5" required>
-            <button class="btn btn-blue">➕ Guardar</button>
+            <button class="btn btn-blue" style="grid-column:1/-1">➕ Guardar</button>
           </form>
         </div>
         <div class="card">
@@ -333,7 +345,7 @@
         </div>
       </div>
       <div class="card" style="overflow-x:auto">
-        <table><thead><tr><th>Material</th><th>Un</th><th class="right">Preço</th><th class="right">Stock</th><th class="right">Mín.</th><th>Ações</th></tr></thead><tbody id="tStock"></tbody></table>
+        <table><thead><tr><th>Código</th><th>Material</th><th>Un</th><th class="right">Preço</th><th class="right">Stock</th><th class="right">Mín.</th><th>Ações</th></tr></thead><tbody id="tStock"></tbody></table>
       </div>
     </section>
 
@@ -419,7 +431,7 @@
         </div>
         <div class="card">
           <h4 style="margin-bottom:10px">🧮 Processar Folha Salarial</h4>
-          <p style="font-size:12px;color:var(--muted);margin-bottom:8px">Gera a folha do mês. Para pagar cada salário, será exigido escolher a conta da empresa e o PIN dessa conta.</p>
+          <p style="font-size:12px;color:var(--muted);margin-bottom:8px">Gera a folha do mês. Operadores precisam do código de processamento salarial; para pagar, é exigido o PIN da conta.</p>
           <div class="flex">
             <input id="mesFolha" type="month" style="flex:1">
             <button onclick="procFolha()" class="btn btn-green">Processar Salários</button>
@@ -484,13 +496,14 @@
           <input id="opNome" placeholder="Nome completo" required>
           <input id="opUserCad" placeholder="Utilizador" required>
           <input id="opPassCad" placeholder="Senha" required>
-          <button class="btn btn-blue">➕ Cadastrar</button>
+          <input id="opCodSal" type="password" placeholder="Código p/ Processar Salários" required>
+          <button class="btn btn-blue" style="grid-column:1/-1">➕ Cadastrar</button>
         </form>
       </div>
       <div class="grid-2">
         <div class="card" style="overflow-x:auto">
           <h4 style="margin-bottom:8px">Operadores</h4>
-          <table><thead><tr><th>Nome</th><th>Utilizador</th><th>Senha</th><th>Ações</th></tr></thead><tbody id="tOps"></tbody></table>
+          <table><thead><tr><th>Nome</th><th>Utilizador</th><th>Senha</th><th>Cód. Salários</th><th>Ações</th></tr></thead><tbody id="tOps"></tbody></table>
         </div>
         <div class="card" style="overflow-x:auto">
           <h4 style="margin-bottom:8px">🕵️ Auditoria</h4>
@@ -537,8 +550,10 @@
         </div>
       </div>
       <div id="mConteudo"></div>
-      <div style="margin-top:14px;padding-top:10px;border-top:1px solid var(--border);font-size:12px">
-        <b>Dados Bancários:</b> Moza Banco | NIB: <b>003400004967592210189</b> | Titular: Jotta Solution, Lda
+      <div class="rodape-bancario" style="margin-top:14px;padding-top:10px;border-top:1px solid var(--border);font-size:12px;text-align:center">
+        <b>Dados Bancários para Pagamento:</b><br>
+        Moza Banco | NIB: <b>003400004967592210189</b> | Titular: Jotta Solution, Lda<br>
+        <span style="color:#64748b">AV Samora Machel, Q101 Bairro Tsalala | NUIT: 402047054 | Tel: 848866254 / 879026513 | jottasolution3@gmail.com</span>
       </div>
     </div>
     <div class="flex no-print" style="margin-top:16px;justify-content:flex-end">
@@ -584,7 +599,6 @@ let sessao = { role:'', nome:'', user:'', trabId:null };
 let itensDoc = [];
 let folhaPagarId = null;
 
-// Garante compatibilidade com bancos antigos sem id/tipo/pin
 function normalizarBancos(){
   if(!Array.isArray(db.bancos)) db.bancos = defaultDb().bancos;
   db.bancos.forEach((b,i)=>{
@@ -734,6 +748,17 @@ function openTab(id, btn){
   document.getElementById('tabTitle').textContent = btn ? btn.textContent : id;
 }
 
+function imprimirPaginaAtual(){
+  const ativa = document.querySelector('.tab-sec:not(.hidden)');
+  const titulo = document.getElementById('tabTitle').textContent || 'Documento';
+  mTitulo.textContent = titulo.toUpperCase();
+  mData.textContent = `Data: ${new Date().toLocaleDateString('pt-MZ')}`;
+  mConteudo.innerHTML = ativa ? ativa.innerHTML : '';
+  mWa.href='#'; mMail.href='#';
+  modalPrint.classList.remove('hidden');
+  setTimeout(()=>window.print(), 120);
+}
+
 function carregarLogo(){
   const inp = document.createElement('input');
   inp.type='file'; inp.accept='image/*';
@@ -780,14 +805,11 @@ function guardarBackup(){
   a.click();
 }
 
-// =========================================================================
-// CONTROLO TOTAL DO ADMINISTRADOR: EDITAR E APAGAR QUALQUER REGISTO
-// =========================================================================
+// CONTROLO TOTAL DO ADMINISTRADOR
 function apagar(lista, id, label){
   if(!exigirAdmin('apagar registos')) return;
   if(!confirm(`Tem a certeza que deseja APAGAR permanentemente: ${label}?`)) return;
   const item = (db[lista]||[]).find(x=>x.id===id);
-  // Se apagar um movimento bancário, reverte o saldo na conta correspondente
   if(lista==='tx' && item){
     const b = db.bancos.find(x=>x.nome===item.banco);
     if(b) b.saldo -= (item.tipo==='RECEITA' ? item.valor : -item.valor);
@@ -810,8 +832,7 @@ function editarItem(lista, id, label){
     if(k==='id' || k==='tid' || k==='itens') continue;
     const atual = item[k];
     if(typeof atual === 'boolean'){
-      const r = confirm(`Alterar [${k}]? (Atual: ${atual ? 'Sim' : 'Não'})\nOK = Sim | Cancelar = Não`);
-      item[k] = r;
+      item[k] = confirm(`Alterar [${k}]? (Atual: ${atual ? 'Sim' : 'Não'})\nOK = Sim | Cancelar = Não`);
     } else {
       const nv = prompt(`Editar ${label} -> [${k}] (Atual: ${atual}):`, atual);
       if(nv !== null){
@@ -820,7 +841,6 @@ function editarItem(lista, id, label){
     }
   }
 
-  // Reajusta saldo se editou movimento bancário
   if(lista==='tx'){
     const bAntigo = db.bancos.find(x=>x.nome===oldTxBanco);
     if(bAntigo) bAntigo.saldo -= (oldTxTipo==='RECEITA' ? oldTxValor : -oldTxValor);
@@ -845,6 +865,19 @@ function preencherClienteDoc(){
   const nome = docClienteSel.value;
   const c = db.contatos.find(x=>x.nome===nome);
   if(c){ docCliente.value = c.nome; docTel.value = c.tel||''; docEmail.value = c.email||''; }
+}
+
+// PRODUTOS NAS COTAÇÕES / FATURAS
+function autoPreencherProdutoDoc(){
+  const val = (itemDesc.value || '').trim().toLowerCase();
+  if(!val) return;
+  const prod = db.materiais.find(m => {
+    const combo = m.cod ? `${m.cod} - ${m.nome}`.toLowerCase() : m.nome.toLowerCase();
+    return combo === val ||
+           (m.nome && m.nome.toLowerCase() === val) ||
+           (m.cod && m.cod.toLowerCase() === val);
+  });
+  if(prod) itemPreco.value = prod.pr;
 }
 
 // DOCUMENTOS
@@ -986,8 +1019,30 @@ function addCustoObra(e){
 
 function addMat(e){
   e.preventDefault();
-  db.materiais.unshift({id:uid(),nome:mNome.value.trim(),un:mUn.value.trim(),pr:parseFloat(mPr.value)||0,qt:parseFloat(mQt.value)||0,min:parseFloat(mMin.value)||0});
-  logAudit(`Cadastrou material ${mNome.value}`); e.target.reset(); salvar();
+  const cod = mCod.value.trim();
+  const nome = mNome.value.trim();
+
+  const existe = db.materiais.some(m =>
+    (m.nome && m.nome.trim().toLowerCase() === nome.toLowerCase()) ||
+    (m.cod && cod && m.cod.trim().toLowerCase() === cod.toLowerCase())
+  );
+  if(existe){
+    alert(`⛔ Erro: Já existe um produto registado com o nome "${nome}" ou código "${cod}".`);
+    return;
+  }
+
+  db.materiais.unshift({
+    id:uid(),
+    cod:cod,
+    nome:nome,
+    un:mUn.value.trim(),
+    pr:parseFloat(mPr.value)||0,
+    qt:parseFloat(mQt.value)||0,
+    min:parseFloat(mMin.value)||0
+  });
+  logAudit(`Cadastrou material ${cod} - ${nome}`);
+  e.target.reset();
+  salvar();
 }
 
 function movMat(e){
@@ -1013,12 +1068,8 @@ function addBanco(e){
   e.preventDefault();
   if(!exigirAdmin('cadastrar conta bancária/carteira')) return;
   db.bancos.push({
-    id:uid(),
-    tipo:bTipo.value,
-    nome:bNome.value.trim(),
-    num:bNum.value.trim(),
-    saldo:parseFloat(bSaldo.value)||0,
-    pin:bPin.value.trim()
+    id:uid(), tipo:bTipo.value, nome:bNome.value.trim(),
+    num:bNum.value.trim(), saldo:parseFloat(bSaldo.value)||0, pin:bPin.value.trim()
   });
   logAudit(`Cadastrou conta ${bNome.value} (${bTipo.value})`);
   e.target.reset(); salvar();
@@ -1059,9 +1110,7 @@ function exportarCSV(){
   a.click();
 }
 
-// =========================================================================
 // RH, FOLHA SALARIAL E PAGAMENTO COM ESCOLHA DE CONTA + PIN
-// =========================================================================
 function addTrab(e){
   e.preventDefault();
   db.trabs.push({id:uid(),nome:trNome.value.trim(),cargo:trCargo.value.trim(),sal:parseFloat(trSal.value)||0,via:trVia.value,conta:trConta.value.trim(),user:trUser.value.trim(),pass:trPass.value});
@@ -1078,6 +1127,23 @@ function procFolha(){
   const mes = mesFolha.value;
   if(!mes) return alert('Selecione o mês.');
   if(!db.trabs.length) return alert('Nenhum trabalhador cadastrado.');
+
+  if(sessao.role === 'OPERADOR'){
+    const opAtual = (db.operadores || []).find(o => o.user === sessao.user);
+    if(!opAtual || !opAtual.codSalario){
+      alert('⛔ Este operador não tem um Código de Processamento de Salários definido pelo Administrador.');
+      return;
+    }
+    const codDigitado = prompt('🔐 Autorização de Operador:\nDigite o seu código de processamento de salários (diferente do PIN da conta):');
+    if(codDigitado === null) return;
+    if(codDigitado.trim() !== opAtual.codSalario){
+      alert('⛔ Código incorreto! Processamento de salários bloqueado.');
+      logAudit(`ALERTA: Tentativa falhada de processar salários por ${sessao.nome} (código inválido)`);
+      salvar();
+      return;
+    }
+  }
+
   const pagosMap = new Map(db.folhas.filter(f=>f.mes===mes && f.pago).map(f=>[f.tid,f]));
   db.folhas = db.folhas.filter(f=>f.mes!==mes);
   db.trabs.forEach(t=>{
@@ -1143,12 +1209,8 @@ function confirmarPagamentoSalario(){
   b.saldo -= f.liq;
 
   db.tx.unshift({
-    id:uid(),
-    data:new Date().toLocaleDateString('pt-MZ'),
-    banco:b.nome,
-    tipo:'DESPESA',
-    desc:`Salário ${f.nome} (${f.mes}) → ${f.via}: ${f.conta}`,
-    valor:f.liq
+    id:uid(),data:new Date().toLocaleDateString('pt-MZ'),banco:b.nome,tipo:'DESPESA',
+    desc:`Salário ${f.nome} (${f.mes}) → ${f.via}: ${f.conta}`,valor:f.liq
   });
 
   logAudit(`Pagou salário de ${f.nome} (${fmt(f.liq)}) cortado de ${b.nome} [${b.tipo}]`);
@@ -1188,7 +1250,13 @@ function addRel(e,tipo){
 function addOp(e){
   e.preventDefault();
   if(!exigirAdmin('cadastrar operador')) return;
-  db.operadores.push({id:uid(),nome:opNome.value.trim(),user:opUserCad.value.trim(),pass:opPassCad.value});
+  db.operadores.push({
+    id:uid(),
+    nome:opNome.value.trim(),
+    user:opUserCad.value.trim(),
+    pass:opPassCad.value,
+    codSalario:opCodSal.value.trim()
+  });
   logAudit(`Cadastrou operador ${opNome.value}`); e.target.reset(); salvar();
 }
 
@@ -1291,9 +1359,16 @@ function render(){
     <tr><td>${o.nome}</td><td>${o.cli}</td><td class="right">${fmt(o.orc)}</td><td class="right">${fmt(o.gasto)}</td><td class="right">${fmt(o.orc-o.gasto)}</td>
     <td class="flex">${isAdmin()?`<button onclick="editarItem('obras',${o.id},'Obra')" class="btn btn-out btn-sm">✏️</button><button onclick="apagar('obras',${o.id},'Obra')" class="btn btn-red btn-sm">🗑️</button>`:'-'}</td></tr>`).join('');
 
-  mvMat.innerHTML = db.materiais.map(m=>`<option value="${m.id}">${m.nome} (${m.qt})</option>`).join('');
+  mvMat.innerHTML = db.materiais.map(m=>`<option value="${m.id}">${m.cod ? m.cod+' - ' : ''}${m.nome} (${m.qt})</option>`).join('');
+  const dlStock = document.getElementById('listaProdutosStock');
+  if(dlStock){
+    dlStock.innerHTML = db.materiais.map(m=>{
+      const label = m.cod ? `${m.cod} - ${m.nome}` : m.nome;
+      return `<option value="${label}">Preço: ${fmt(m.pr)} | Stock: ${m.qt} ${m.un}</option>`;
+    }).join('');
+  }
   tStock.innerHTML = db.materiais.map(m=>`
-    <tr><td>${m.nome}</td><td>${m.un}</td><td class="right">${fmt(m.pr)}</td><td class="right">${m.qt}</td><td class="right">${m.min||0}</td>
+    <tr><td><b>${m.cod||'-'}</b></td><td>${m.nome}</td><td>${m.un}</td><td class="right">${fmt(m.pr)}</td><td class="right">${m.qt}</td><td class="right">${m.min||0}</td>
     <td class="flex">${isAdmin()?`<button onclick="editarItem('materiais',${m.id},'Material')" class="btn btn-out btn-sm">✏️</button><button onclick="apagar('materiais',${m.id},'Material')" class="btn btn-red btn-sm">🗑️</button>`:'-'}</td></tr>`).join('');
 
   txBanco.innerHTML = db.bancos.map((b,i)=>`<option value="${i}">${b.nome} [${b.tipo}]</option>`).join('');
@@ -1333,14 +1408,13 @@ function render(){
     <td class="flex">${isAdmin()?`<button onclick="editarItem('rels',${r.id},'Relatório')" class="btn btn-out btn-sm">✏️</button><button onclick="apagar('rels',${r.id},'Relatório')" class="btn btn-red btn-sm">🗑️</button>`:'-'}</td></tr>`).join('');
 
   tOps.innerHTML = db.operadores.map(o=>`
-    <tr><td>${o.nome}</td><td>${o.user}</td><td><b>${o.pass}</b></td>
+    <tr><td>${o.nome}</td><td>${o.user}</td><td><b>${o.pass}</b></td><td><code>${o.codSalario||'-'}</code></td>
     <td class="flex">${isAdmin()?`<button onclick="editarItem('operadores',${o.id},'Operador')" class="btn btn-out btn-sm">✏️</button><button onclick="apagar('operadores',${o.id},'Operador')" class="btn btn-red btn-sm">🗑️</button>`:'-'}</td></tr>`).join('');
 
   tAudit.innerHTML = db.auditoria.map(a=>`<tr><td>${a.data}</td><td><b>${a.quem}</b></td><td>${a.acao}</td></tr>`).join('');
   renderMovs();
 }
 
-// Pull automático antes de qualquer login + atualização periódica
 pullNuvem(false);
 setInterval(()=>{ if(sessao.role) pullNuvem(false); }, 25000);
 </script>
