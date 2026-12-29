@@ -75,16 +75,16 @@
       <button type="button" onclick="entrarAdmin()" class="btn btn-blue" style="width:100%;margin-top:10px">🔐 Entrar como Administrador</button>
     </div>
     <div id="login-op" class="hidden">
-      <label>Utilizador do Operador</label><input id="opUser" placeholder="Utilizador" style="margin-bottom:8px">
+      <label>Utilizador do Operador</label><input id="opUser" placeholder="Ex: carlos" style="margin-bottom:8px">
       <label>Senha</label><input id="opPass" type="password" placeholder="Senha individual" onkeydown="if(event.key==='Enter')entrarOp()">
       <button type="button" onclick="entrarOp()" class="btn btn-dark" style="width:100%;margin-top:10px">👷 Entrar como Operador</button>
     </div>
     <div id="login-func" class="hidden">
-      <label>Utilizador do Funcionário</label><input id="funcUser" placeholder="Utilizador" style="margin-bottom:8px">
+      <label>Utilizador do Funcionário</label><input id="funcUser" placeholder="Ex: joao.silva" style="margin-bottom:8px">
       <label>Senha do Portal</label><input id="funcPass" type="password" placeholder="Senha salarial" onkeydown="if(event.key==='Enter')entrarFunc()">
       <button type="button" onclick="entrarFunc()" class="btn btn-green" style="width:100%;margin-top:10px">🪪 Entrar no Portal do Funcionário</button>
     </div>
-    <div style="margin-top:12px;text-align:center">
+    <div class="flex" style="margin-top:12px;justify-content:center">
       <button type="button" onclick="pullNuvem(true)" class="btn btn-out btn-sm">🔄 Atualizar Nuvem Agora</button>
     </div>
   </div>
@@ -375,20 +375,20 @@
 const SUPA_URL='https://oaslwiqvaqiupmdxmpwg.supabase.co';
 const SUPA_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im9hc2x3aXF2YXFpdXBtZHhtcHdnIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc0ODk3MjMsImV4cCI6MjExMzA2NTcyM30.Nc5KgZcTYjE8g8oj_E3CqROudnJsFig1OrQshNTSbps';
 const STORAGE_KEY='jotta_erp_v4';
-const DEFAULT_ADMIN_HASH='d519cb0c89340928876d50ef453129a9f57882f737041555c6e71217494b6f35';
-const defaultDb=()=>({adminPassHash:DEFAULT_ADMIN_HASH,logo:'',operadores:[],contatos:[],obras:[],materiais:[],bancos:[{id:1,tipo:'Banco',nome:'Moza Banco',num:'003400004967592210189',saldo:0,pin:'1234'},{id:2,tipo:'Banco',nome:'BCI',num:'',saldo:0,pin:'1234'},{id:3,tipo:'Banco',nome:'BIM',num:'',saldo:0,pin:'1234'},{id:4,tipo:'Caixa',nome:'Caixa',num:'',saldo:0,pin:'1234'}],tx:[],fisc:[],docs:[],propostas:[],trabs:[],pontos:[],folhas:[],rels:[],auditoria:[]});
+const ADMIN_HASH_PADRAO='d519cb0c89340928876d50ef453129a9f57882f737041555c6e71217494b6f35';
+const defaultDb=()=>({adminPassHash:ADMIN_HASH_PADRAO,logo:'',operadores:[],contatos:[],obras:[],materiais:[],bancos:[{id:1,tipo:'Banco',nome:'Moza Banco',num:'003400004967592210189',saldo:0,pin:'1234'},{id:2,tipo:'Banco',nome:'BCI',num:'',saldo:0,pin:'1234'},{id:3,tipo:'Banco',nome:'BIM',num:'',saldo:0,pin:'1234'},{id:4,tipo:'Caixa',nome:'Caixa',num:'',saldo:0,pin:'1234'}],tx:[],fisc:[],docs:[],propostas:[],trabs:[],pontos:[],folhas:[],rels:[],auditoria:[]});
 let db;
 try{db=JSON.parse(localStorage.getItem(STORAGE_KEY))||defaultDb();}catch{db=defaultDb();}
 let sessao={role:'',nome:'',user:'',trabId:null},itensDoc=[],folhaPagarId=null,folhaAutorizadaSessao=false,cloudEnabled=true;
-let tentativasFalhadas=0,bloqueadoAte=0;
+let tentativasAdmin=0,bloqueioAdminAte=0;
 const fmt=v=>Number(v||0).toLocaleString('pt-MZ',{minimumFractionDigits:2,maximumFractionDigits:2})+' MT';
 const uid=()=>Date.now()+Math.floor(Math.random()*1000);
 const isAdmin=()=>sessao.role==='ADMIN';
-async function hashSenha(texto){
+async function sha256Hex(texto){
   const buf=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(texto));
   return Array.from(new Uint8Array(buf)).map(b=>b.toString(16).padStart(2,'0')).join('');
 }
-function normalizarBancos(){if(!Array.isArray(db.bancos))db.bancos=defaultDb().bancos;db.bancos.forEach((b,i)=>{if(!b.id)b.id=i+1;if(!b.pin)b.pin='1234';});if(!db.adminPassHash)db.adminPassHash=DEFAULT_ADMIN_HASH;delete db.adminPass;}
+function normalizarBancos(){if(!Array.isArray(db.bancos))db.bancos=defaultDb().bancos;db.bancos.forEach((b,i)=>{if(!b.id)b.id=i+1;if(!b.pin)b.pin='1234';});if(!db.adminPassHash)db.adminPassHash=ADMIN_HASH_PADRAO;delete db.adminPass;}
 normalizarBancos();
 function setCloudStatus(ok,txt){[loginCloudStatus,cloudBadge].forEach(el=>{if(!el)return;el.textContent=txt;el.title=txt;el.className='status-pill'+(ok?' ok':'');});}
 async function pullNuvem(showAlert=false){
@@ -401,66 +401,4 @@ async function pullNuvem(showAlert=false){
     const rows=await r.json();
     if(Array.isArray(rows)&&rows.length&&rows[0].dados){
       db={...defaultDb(),...rows[0].dados};normalizarBancos();localStorage.setItem(STORAGE_KEY,JSON.stringify(db));aplicarLogo();
-      if(sessao.role==='ADMIN'||sessao.role==='OPERADOR')render();
-      if(sessao.role==='FUNC')renderPortalFunc();
-      cloudEnabled=true;setCloudStatus(true,'● Nuvem Conectada');
-      if(showAlert)alert('Dados atualizados da nuvem!');
-    }else setCloudStatus(false,'● Sem registo na nuvem');
-  }catch(e){
-    clearTimeout(timer);
-    const motivo=e.name==='AbortError'?'Timeout (4s)':e.message;
-    setCloudStatus(false,'● Modo Local: '+motivo);
-    if(showAlert)alert('Falha ao ligar à nuvem: '+motivo);
-  }
-}
-async function pushNuvem(showAlert=false){
-  if(!cloudEnabled&&!showAlert)return;
-  const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),4000);
-  try{
-    const r=await fetch(`${SUPA_URL}/rest/v1/jotta_sync`,{method:'POST',headers:{apikey:SUPA_KEY,Authorization:`Bearer ${SUPA_KEY}`,'Content-Type':'application/json',Prefer:'resolution=merge-duplicates'},body:JSON.stringify({id:'principal',dados:db,atualizado_em:new Date().toISOString()}),signal:controller.signal});
-    clearTimeout(timer);if(!r.ok)throw new Error('HTTP '+r.status);
-    cloudEnabled=true;setCloudStatus(true,'● Nuvem Conectada');if(showAlert)alert('Sincronizado!');
-  }catch(e){
-    clearTimeout(timer);
-    const motivo=e.name==='AbortError'?'Timeout (4s)':e.message;
-    setCloudStatus(false,'● Modo Local: '+motivo);
-    if(showAlert)alert('Falha ao enviar para a nuvem: '+motivo);
-  }
-}
-function salvar(sync=true){normalizarBancos();try{localStorage.setItem(STORAGE_KEY,JSON.stringify(db));}catch{}render();if(sync&&cloudEnabled)pushNuvem(false);}
-function syncAgora(){cloudEnabled=true;pushNuvem(true);}
-function logAudit(acao){db.auditoria.unshift({data:new Date().toLocaleString('pt-MZ'),quem:`${sessao.nome||'Sistema'} (${sessao.role||'-'})`,acao});}
-function exigirAdmin(msg){if(isAdmin())return true;alert(`Ação restrita ao Administrador: ${msg}.`);return false;}
-function switchLoginTab(t,btn){document.querySelectorAll('.tab-l').forEach(b=>b.classList.remove('active'));btn.classList.add('active');['admin','op','func'].forEach(x=>document.getElementById('login-'+x).classList.toggle('hidden',x!==t));}
-async function entrarAdmin(){
-  if(Date.now()<bloqueadoAte){const seg=Math.ceil((bloqueadoAte-Date.now())/1000);return alert(`Muitas tentativas falhadas. Aguarde ${seg}s.`);}
-  const u=admUser.value.trim(),p=admPass.value;
-  if(!u||!p)return alert('Preencha utilizador e senha.');
-  const pHash=await hashSenha(p);
-  if(u==='admin'&&pHash===(db.adminPassHash||DEFAULT_ADMIN_HASH)){
-    tentativasFalhadas=0;admPass.value='';
-    sessao={role:'ADMIN',nome:'Administrador',user:'admin',trabId:null};
-    folhaAutorizadaSessao=true;iniciarApp();
-  }else{
-    tentativasFalhadas++;
-    if(tentativasFalhadas>=5){bloqueadoAte=Date.now()+5*60*1000;tentativasFalhadas=0;alert('Acesso bloqueado por 5 minutos após 5 tentativas.');}
-    else alert('Credenciais inválidas.');
-  }
-}
-function entrarOp(){const op=(db.operadores||[]).find(o=>o.user===opUser.value.trim()&&o.pass===opPass.value);if(op){opPass.value='';sessao={role:'OPERADOR',nome:op.nome,user:op.user,trabId:null};folhaAutorizadaSessao=false;iniciarApp();}else alert('Operador ou senha inválidos.');}
-function entrarFunc(){const tr=(db.trabs||[]).find(t=>t.user===funcUser.value.trim()&&t.pass===funcPass.value);if(tr){funcPass.value='';sessao={role:'FUNC',nome:tr.nome,user:tr.user,trabId:tr.id};loginScreen.classList.add('hidden');portalFunc.classList.remove('hidden');renderPortalFunc();}else alert('Funcionário ou senha inválidos.');}
-function iniciarApp(){loginScreen.classList.add('hidden');app.classList.remove('hidden');userBadge.textContent=`${sessao.nome} [${sessao.role}]`;document.querySelectorAll('.admin-only').forEach(el=>el.classList.toggle('hidden',!isAdmin()));mesFolha.value=new Date().toISOString().slice(0,7);trbMes.value=new Date().toISOString().slice(0,7);boxProcFolha.classList.toggle('hidden',!isAdmin()&&!folhaAutorizadaSessao);logAudit('Iniciou sessão');aplicarLogo();salvar(cloudEnabled);}
-function openTab(id,btn){document.querySelectorAll('.tab-sec').forEach(s=>s.classList.add('hidden'));document.getElementById('tab-'+id).classList.remove('hidden');document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));if(btn)btn.classList.add('active');tabTitle.textContent=btn?btn.textContent:id;}
-function imprimirPaginaAtual(){const ativa=document.querySelector('.tab-sec:not(.hidden)');if(!ativa)return;mTitulo.textContent=tabTitle.textContent.toUpperCase();mData.textContent='Data: '+new Date().toLocaleDateString('pt-MZ');const clone=ativa.cloneNode(true);clone.querySelectorAll('.no-print,button,input,select,textarea,form').forEach(el=>el.remove());mConteudo.innerHTML='';mConteudo.appendChild(clone);if(db.logo){logoDoc.src=db.logo;logoDoc.style.display='block';}mWa.href='#';mMail.href='#';modalPrint.classList.remove('hidden');requestAnimationFrame(()=>setTimeout(()=>window.print(),200));}
-function carregarLogo(){const inp=document.createElement('input');inp.type='file';inp.accept='image/*';inp.onchange=e=>{const r=new FileReader();r.onload=ev=>{db.logo=ev.target.result;aplicarLogo();logAudit('Atualizou logótipo');salvar();};r.readAsDataURL(e.target.files[0]);};inp.click();}
-function aplicarLogo(){if(!db.logo)return;[logoLogin,logoSide,logoDoc].forEach(el=>{if(el){el.src=db.logo;el.style.display='block';}});}
-async function mudarSenhaAdminOuOp(){const n=prompt('Nova senha (mínimo 6 caracteres):');if(!n||n.length<6)return alert('Senha muito curta.');if(isAdmin()){db.adminPassHash=await hashSenha(n);delete db.adminPass;logAudit('Alterou senha do Administrador');}else{const op=db.operadores.find(o=>o.user===sessao.user);if(op)op.pass=n;logAudit('Alterou própria senha');}salvar();alert('Senha atualizada.');}
-function mudarSenhaFunc(){const n=prompt('Nova senha (mínimo 6 caracteres):');if(!n||n.length<6)return alert('Senha muito curta.');const tr=db.trabs.find(t=>t.id===sessao.trabId);if(tr){tr.pass=n;salvar();alert('Senha atualizada!');}}
-function guardarBackup(){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(db,null,2)],{type:'application/json'}));a.download='JottaERP_Backup.json';a.click();}
-function restaurarBackup(){const inp=document.createElement('input');inp.type='file';inp.accept='.json,application/json';inp.onchange=e=>{const r=new FileReader();r.onload=ev=>{try{db={...defaultDb(),...JSON.parse(ev.target.result)};normalizarBancos();salvar();alert('Backup restaurado!');}catch{alert('Ficheiro JSON inválido.');}};r.readAsText(e.target.files[0]);};inp.click();}
-function apagar(lista,id,label){if(!exigirAdmin('apagar'))return;if(!confirm('Apagar '+label+'?'))return;db[lista]=(db[lista]||[]).filter(x=>x.id!==id);logAudit('Apagou '+label);salvar();}
-function editarItem(lista,id,label){if(!exigirAdmin('editar'))return;const item=(db[lista]||[]).find(x=>x.id===id);if(!item)return;for(const k in item){if(k==='id'||k==='tid'||k==='itens')continue;const nv=prompt(`Editar ${label} [${k}]:`,item[k]);if(nv!==null)item[k]=typeof item[k]==='number'?(parseFloat(nv)||0):nv;}logAudit('Editou '+label);salvar();}
-function addContato(e){e.preventDefault();db.contatos.unshift({id:uid(),tipo:ctTipo.value,nome:ctNome.value.trim(),nuit:ctNuit.value.trim(),tel:ctTel.value.trim(),email:ctEmail.value.trim(),end:ctEnd.value.trim()});e.target.reset();salvar();}
-function preencherClienteDoc(){const c=db.contatos.find(x=>x.nome===docClienteSel.value);if(c){docCliente.value=c.nome;docTel.value=c.tel||'';docEmail.value=c.email||'';}}
-function autoPreencherProdutoDoc(){const val=(itemDesc.value||'').trim().toLowerCase();if(!val)return;const prod=db.materiais.find(m=>{const combo=m.cod?`${m.cod} - ${m.nome}`.toLowerCase():m.nome.toLowerCase();return combo===val||m.nome.toLowerCase()===val||(m.cod&&m.cod.toLowerCase()===val);});if(prod)itemPreco.value=prod.pr;}
-function addItem
+      if(sessao.role==='ADMIN'||sessao.role==='OPERADOR')render
