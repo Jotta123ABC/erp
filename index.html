@@ -12,6 +12,7 @@
   .flex{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
   .between{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
   .grid-2{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px}
+  .grid-3{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px}
   .grid-4{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px}
   .card{background:var(--card);padding:16px;border-radius:10px;border:1px solid var(--border);box-shadow:0 1px 2px rgba(0,0,0,.05);margin-bottom:14px}
   .btn{padding:8px 13px;border:none;border-radius:7px;cursor:pointer;font-weight:600;font-size:13px;display:inline-flex;align-items:center;gap:6px;text-decoration:none}
@@ -56,7 +57,7 @@
     .card{box-shadow:none;border:none;padding:0}
     #modalPrint:not(.hidden){display:block!important;position:static!important;background:#fff!important;padding:0!important}
     #modalPrint:not(.hidden) .modal-box{max-width:100%!important;max-height:none!important;box-shadow:none!important;padding:0!important;overflow:visible!important}
-    #printArea{display:block!important;padding-bottom:84px}
+    #printArea{display:block!important;padding-bottom:88px}
     .rodape-bancario{position:fixed;bottom:0;left:0;right:0;border-top:2px solid #0f172a;background:#f8fafc;padding:10px;text-align:center;font-size:12px}
   }
 </style>
@@ -106,8 +107,8 @@
     </div>
   </div>
   <div class="card">
-    <h3 style="margin-bottom:10px">💼 Meu Histórico de Salários</h3>
-    <div style="overflow-x:auto"><table><thead><tr><th>Mês</th><th>Base</th><th>INSS (3%)</th><th>IRPS</th><th>Líquido</th><th>Conta</th><th>Estado</th><th>Recibo</th></tr></thead><tbody id="tPortalFolhas"></tbody></table></div>
+    <h3 style="margin-bottom:10px">💼 Meu Histórico de Pagamentos</h3>
+    <div style="overflow-x:auto"><table><thead><tr><th>Mês/Ref</th><th>Trabalho</th><th>Base</th><th>INSS (3%)</th><th>IRPS</th><th>Líquido</th><th>Conta</th><th>Estado</th><th>Recibo</th></tr></thead><tbody id="tPortalFolhas"></tbody></table></div>
   </div>
 </div>
 
@@ -129,7 +130,7 @@
         <button class="nav-btn" onclick="openTab('obras',this)">🏗️ Projetos e Obras</button>
         <button class="nav-btn" onclick="openTab('stock',this)">📦 Stock e Materiais</button>
         <button class="nav-btn" onclick="openTab('bancos',this)">🏦 Bancos, Carteiras & INSS</button>
-        <button class="nav-btn" onclick="openTab('rh',this)">👷 RH, Ponto e Salários</button>
+        <button class="nav-btn" onclick="openTab('rh',this)">👷 RH, Trabalhos & Salários</button>
         <button class="nav-btn" onclick="openTab('rels',this)">📋 Relatórios e Reuniões</button>
         <button class="nav-btn admin-only hidden" onclick="openTab('movs',this)">📑 Todos Movimentos</button>
         <button class="nav-btn admin-only hidden" onclick="openTab('equipa',this)">🕵️ Equipa & Auditoria</button>
@@ -270,222 +271,4 @@
         <form onsubmit="addBanco(event)" class="grid-4">
           <select id="bTipo"><option value="Banco">Banco</option><option value="M-Pesa">M-Pesa</option><option value="e-Mola">e-Mola</option><option value="Caixa">Caixa</option></select>
           <input id="bNome" placeholder="Nome" required><input id="bNum" placeholder="NIB / Tel"><input id="bSaldo" type="number" step="0.01" value="0">
-          <input id="bPin" type="password" placeholder="PIN da Conta" required><button class="btn btn-blue">➕ Guardar Conta</button>
-        </form>
-      </div>
-      <div class="grid-2">
-        <div class="card"><form onsubmit="addTx(event)" class="grid-2"><select id="txBanco"></select><select id="txTipo"><option value="RECEITA">Entrada</option><option value="DESPESA">Saída</option></select><input id="txDesc" placeholder="Descrição" required><input id="txVal" type="number" step="0.01" required><button class="btn btn-blue" style="grid-column:1/-1">Lançar</button></form></div>
-        <div class="card"><form onsubmit="addFisc(event)" class="grid-2"><select id="fTipo"><option value="INSS">INSS</option><option value="IRPS">IRPS</option><option value="IVA">IVA</option></select><input id="fMes" type="month" required><input id="fVal" type="number" step="0.01" required><button class="btn btn-green">Agendar</button></form></div>
-      </div>
-      <div class="card"><div class="between" style="margin-bottom:8px"><h4>💳 Contas</h4><button onclick="exportarCSV()" class="btn btn-out btn-sm">CSV</button></div><div id="listaBancos" class="grid-4"></div></div>
-      <div class="card" style="overflow-x:auto"><table><thead><tr><th>Imposto</th><th>Mês</th><th class="right">Valor</th><th>Estado</th><th>Ação</th></tr></thead><tbody id="tFisc"></tbody></table></div>
-    </section>
-
-    <section id="tab-rh" class="tab-sec hidden">
-      <div class="card">
-        <form onsubmit="addTrab(event)" class="grid-4">
-          <input id="trNome" placeholder="Nome" required><input id="trCargo" placeholder="Cargo" required><input id="trSal" type="number" step="0.01" placeholder="Salário" required>
-          <select id="trVia"><option value="Banco NIB">Banco NIB</option><option value="M-Pesa">M-Pesa</option><option value="e-Mola">e-Mola</option></select>
-          <input id="trConta" placeholder="Conta" required><input id="trUser" placeholder="Utilizador" required><input id="trPass" placeholder="Senha" required><button class="btn btn-blue">➕ Guardar</button>
-        </form>
-      </div>
-      <div class="grid-2">
-        <div class="card"><form onsubmit="addPonto(event)" class="grid-2"><select id="ptTrab"></select><input id="ptData" type="date" required><input id="ptExt" type="number" step="0.5" value="0"><label class="flex"><input id="ptFalta" type="checkbox" style="width:auto"> Falta</label><button class="btn btn-dark" style="grid-column:1/-1">Registar Ponto</button></form></div>
-        <div class="card">
-          <div class="between" style="margin-bottom:8px"><h4>🧮 Processar Folha Salarial</h4><button type="button" onclick="desbloquearFolhaComPin()" class="btn btn-amber btn-sm">🔐 Validar PIN Salários</button></div>
-          <div id="boxProcFolha" class="flex hidden"><input id="mesFolha" type="month" style="flex:1"><button type="button" onclick="procFolha()" class="btn btn-green">Processar Salários</button></div>
-        </div>
-      </div>
-      <div class="card" style="overflow-x:auto"><table><thead><tr><th>Nome</th><th>Cargo</th><th class="right">Base</th><th>Destino</th><th>User</th><th>Ações</th></tr></thead><tbody id="tTrabs"></tbody></table></div>
-      <div class="card" style="overflow-x:auto"><table><thead><tr><th>Mês</th><th>Nome</th><th>Destino</th><th class="right">Base</th><th class="right">INSS</th><th class="right">IRPS</th><th class="right">Líquido</th><th>Conta</th><th>Estado</th><th>Ações</th></tr></thead><tbody id="tFolhas"></tbody></table></div>
-    </section>
-
-    <section id="tab-rels" class="tab-sec hidden">
-      <div class="grid-2">
-        <div class="card"><form onsubmit="addRel(event,'OBRA')" class="flex" style="flex-direction:column;align-items:stretch"><input id="rTitO" placeholder="Obra" required><textarea id="rTxtO" rows="3" required></textarea><button class="btn btn-blue">Guardar</button></form></div>
-        <div class="card"><form onsubmit="addRel(event,'REUNIAO')" class="flex" style="flex-direction:column;align-items:stretch"><input id="rTitR" placeholder="Reunião" required><textarea id="rTxtR" rows="3" required></textarea><button class="btn btn-green">Guardar</button></form></div>
-      </div>
-      <div class="card" style="overflow-x:auto"><table><thead><tr><th>Data</th><th>Tipo</th><th>Título</th><th>Conteúdo</th><th>Autor</th><th>Ações</th></tr></thead><tbody id="tRels"></tbody></table></div>
-    </section>
-
-    <section id="tab-movs" class="tab-sec hidden">
-      <div class="card"><input id="filtroMov" placeholder="Pesquisar..." oninput="renderMovs()" style="max-width:260px;margin-bottom:10px"><div style="overflow-x:auto"><table><thead><tr><th>Data</th><th>Origem</th><th>Descrição</th><th class="right">Valor</th><th>Ações</th></tr></thead><tbody id="tMovs"></tbody></table></div></div>
-    </section>
-
-    <section id="tab-equipa" class="tab-sec hidden">
-      <div class="card">
-        <form onsubmit="addOp(event)" class="grid-4">
-          <input id="opNome" placeholder="Nome" required><input id="opUserCad" placeholder="Utilizador" required>
-          <input id="opPassCad" placeholder="Senha" required><input id="opCodSal" type="password" placeholder="Código p/ Salários" required>
-          <button class="btn btn-blue" style="grid-column:1/-1">➕ Cadastrar Operador</button>
-        </form>
-      </div>
-      <div class="grid-2">
-        <div class="card" style="overflow-x:auto"><table><thead><tr><th>Nome</th><th>User</th><th>Senha</th><th>Cód. Salários</th><th>Ações</th></tr></thead><tbody id="tOps"></tbody></table></div>
-        <div class="card" style="overflow-x:auto"><table><thead><tr><th>Data</th><th>Utilizador</th><th>Ação</th></tr></thead><tbody id="tAudit"></tbody></table></div>
-      </div>
-    </section>
-  </main>
-</div>
-
-<div id="modalSalarioPin" class="modal hidden">
-  <div class="modal-box modal-sm">
-    <h3 style="margin-bottom:10px">🔐 Confirmar Pagamento de Salário</h3>
-    <div id="salPinResumo" style="background:#f8fafc;padding:10px;border-radius:8px;border:1px solid var(--border);font-size:13px;margin-bottom:12px"></div>
-    <label>Conta da empresa</label><select id="salPinContaSel" style="margin-bottom:12px"></select>
-    <label>PIN da conta</label><input id="salPinInput" type="password" onkeydown="if(event.key==='Enter')confirmarPagamentoSalario()">
-    <div class="flex" style="margin-top:14px;justify-content:flex-end">
-      <button type="button" onclick="fecharModalSalarioPin()" class="btn btn-out">Cancelar</button>
-      <button type="button" onclick="confirmarPagamentoSalario()" class="btn btn-green">✅ Confirmar e Pagar</button>
-    </div>
-  </div>
-</div>
-
-<div id="modalPrint" class="modal hidden">
-  <div class="modal-box">
-    <div id="printArea">
-      <div class="between" style="border-bottom:2px solid var(--navy);padding-bottom:12px;margin-bottom:14px">
-        <div class="flex">
-          <img id="logoDoc" src="logo.png" onerror="this.style.display='none'" style="max-height:54px">
-          <div>
-            <h3 style="color:var(--navy)">Jotta Solution, Lda</h3>
-            <p style="font-size:11px;color:var(--muted)">AV Samora Machel, Q101 Bairro Tsalala | NUIT: 402047054</p>
-            <p style="font-size:11px;color:var(--muted)">Tel: 848866254 / 879026513 | jottasolution3@gmail.com</p>
-          </div>
-        </div>
-        <div style="text-align:right"><div id="mTitulo" style="font-weight:800;color:var(--blue)"></div><div id="mData" style="font-size:12px;color:var(--muted)"></div></div>
-      </div>
-      <div id="mConteudo"></div>
-      <div class="rodape-bancario" style="margin-top:14px;padding-top:10px;border-top:1px solid var(--border);font-size:12px;text-align:center">
-        <b>Dados Bancários:</b> Moza Banco | NIB: <b>003400004967592210189</b> | Titular: Jotta Solution, Lda
-      </div>
-    </div>
-    <div class="flex no-print" style="margin-top:16px;justify-content:flex-end">
-      <a id="mWa" target="_blank" class="btn btn-green btn-sm">📲 WhatsApp</a>
-      <a id="mMail" class="btn btn-out btn-sm">✉️ E-mail</a>
-      <button onclick="window.print()" class="btn btn-blue btn-sm">🖨️ Imprimir / PDF</button>
-      <button onclick="document.getElementById('modalPrint').classList.add('hidden')" class="btn btn-dark btn-sm">Fechar</button>
-    </div>
-  </div>
-</div>
-
-<script>
-const SUPA_URL='https://oaslwiqvaqiupmdxmpwg.supabase.co';
-const SUPA_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im9hc2x3aXF2YXFpdXBtZHhtcHdnIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc0ODk3MjMsImV4cCI6MjExMzA2NTcyM30.Nc5KgZcTYjE8g8oj_E3CqROudnJsFig1OrQshNTSbps';
-const STORAGE_KEY='jotta_erp_v4';
-const defaultDb=()=>({adminPass:'jotta123',logo:'',operadores:[],contatos:[],obras:[],materiais:[],bancos:[{id:1,tipo:'Banco',nome:'Moza Banco',num:'003400004967592210189',saldo:0,pin:'1234'},{id:2,tipo:'Banco',nome:'BCI',num:'',saldo:0,pin:'1234'},{id:3,tipo:'Banco',nome:'BIM',num:'',saldo:0,pin:'1234'},{id:4,tipo:'Caixa',nome:'Caixa',num:'',saldo:0,pin:'1234'}],tx:[],fisc:[],docs:[],propostas:[],trabs:[],pontos:[],folhas:[],rels:[],auditoria:[]});
-let db=JSON.parse(localStorage.getItem(STORAGE_KEY))||defaultDb();
-let sessao={role:'',nome:'',user:'',trabId:null},itensDoc=[],folhaPagarId=null,folhaAutorizadaSessao=false;
-const fmt=v=>Number(v||0).toLocaleString('pt-MZ',{minimumFractionDigits:2,maximumFractionDigits:2})+' MT';
-const uid=()=>Date.now()+Math.floor(Math.random()*1000);
-const isAdmin=()=>sessao.role==='ADMIN';
-function normalizarBancos(){if(!Array.isArray(db.bancos))db.bancos=defaultDb().bancos;db.bancos.forEach((b,i)=>{if(!b.id)b.id=i+1;if(!b.pin)b.pin='1234';});}
-normalizarBancos();
-function setCloudStatus(ok,txt){[loginCloudStatus,cloudBadge].forEach(el=>{if(!el)return;el.textContent=txt;el.className='status-pill'+(ok?' ok':'');});}
-async function pullNuvem(showAlert=false){
-  const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),5000);
-  try{
-    const r=await fetch(`${SUPA_URL}/rest/v1/jotta_sync?id=eq.principal&select=dados`,{headers:{apikey:SUPA_KEY,Authorization:`Bearer ${SUPA_KEY}`},signal:controller.signal});
-    clearTimeout(timer);
-    if(!r.ok)throw new Error('HTTP '+r.status);
-    const rows=await r.json();
-    if(Array.isArray(rows)&&rows.length&&rows[0].dados){
-      db={...defaultDb(),...rows[0].dados};normalizarBancos();localStorage.setItem(STORAGE_KEY,JSON.stringify(db));aplicarLogo();
-      if(sessao.role==='ADMIN'||sessao.role==='OPERADOR')render();
-      if(sessao.role==='FUNC')renderPortalFunc();
-      setCloudStatus(true,'● Nuvem Conectada');
-      if(showAlert)alert('Dados atualizados da nuvem!');
-    }else setCloudStatus(false,'● Sem registo na nuvem');
-  }catch(e){clearTimeout(timer);setCloudStatus(false,'● Modo Local');if(showAlert)alert('Falha ao ligar à nuvem: '+e.message);}
-}
-async function pushNuvem(showAlert=false){
-  const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),5000);
-  try{
-    const r=await fetch(`${SUPA_URL}/rest/v1/jotta_sync`,{method:'POST',headers:{apikey:SUPA_KEY,Authorization:`Bearer ${SUPA_KEY}`,'Content-Type':'application/json',Prefer:'resolution=merge-duplicates'},body:JSON.stringify({id:'principal',dados:db,atualizado_em:new Date().toISOString()}),signal:controller.signal});
-    clearTimeout(timer);if(!r.ok)throw new Error('HTTP '+r.status);
-    setCloudStatus(true,'● Nuvem Conectada');if(showAlert)alert('Sincronizado!');
-  }catch(e){clearTimeout(timer);setCloudStatus(false,'● Modo Local');if(showAlert)alert('Falha ao enviar para a nuvem.');}
-}
-function salvar(sync=true){localStorage.setItem(STORAGE_KEY,JSON.stringify(db));render();if(sync)pushNuvem(false);}
-function syncAgora(){pushNuvem(true);}
-function logAudit(acao){db.auditoria.unshift({data:new Date().toLocaleString('pt-MZ'),quem:`${sessao.nome||'Sistema'} (${sessao.role||'-'})`,acao});}
-function exigirAdmin(msg){if(isAdmin())return true;alert(`Ação restrita ao Administrador: ${msg}.`);return false;}
-function switchLoginTab(t,btn){document.querySelectorAll('.tab-l').forEach(b=>b.classList.remove('active'));btn.classList.add('active');['admin','op','func'].forEach(x=>document.getElementById('login-'+x).classList.toggle('hidden',x!==t));}
-function entrarAdmin(){const u=admUser.value.trim(),p=admPass.value,s=db.adminPass||'jotta123';if(u==='admin'&&(p===s||p==='jotta123')){sessao={role:'ADMIN',nome:'Administrador',user:'admin',trabId:null};folhaAutorizadaSessao=true;iniciarApp();}else alert('Credenciais inválidas.');}
-function entrarOp(){const op=(db.operadores||[]).find(o=>o.user===opUser.value.trim()&&o.pass===opPass.value);if(op){sessao={role:'OPERADOR',nome:op.nome,user:op.user,trabId:null};folhaAutorizadaSessao=false;iniciarApp();}else alert('Operador ou senha inválidos.');}
-function entrarFunc(){const tr=(db.trabs||[]).find(t=>t.user===funcUser.value.trim()&&t.pass===funcPass.value);if(tr){sessao={role:'FUNC',nome:tr.nome,user:tr.user,trabId:tr.id};loginScreen.classList.add('hidden');portalFunc.classList.remove('hidden');renderPortalFunc();}else alert('Funcionário ou senha inválidos.');}
-function iniciarApp(){loginScreen.classList.add('hidden');app.classList.remove('hidden');userBadge.textContent=`${sessao.nome} [${sessao.role}]`;document.querySelectorAll('.admin-only').forEach(el=>el.classList.toggle('hidden',!isAdmin()));mesFolha.value=new Date().toISOString().slice(0,7);boxProcFolha.classList.toggle('hidden',!isAdmin()&&!folhaAutorizadaSessao);logAudit('Iniciou sessão');aplicarLogo();salvar(true);}
-function openTab(id,btn){document.querySelectorAll('.tab-sec').forEach(s=>s.classList.add('hidden'));document.getElementById('tab-'+id).classList.remove('hidden');document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));if(btn)btn.classList.add('active');tabTitle.textContent=btn?btn.textContent:id;}
-function imprimirPaginaAtual(){const ativa=document.querySelector('.tab-sec:not(.hidden)');if(!ativa)return;mTitulo.textContent=tabTitle.textContent.toUpperCase();mData.textContent='Data: '+new Date().toLocaleDateString('pt-MZ');const clone=ativa.cloneNode(true);clone.querySelectorAll('.no-print,button,input,select,textarea,form').forEach(el=>el.remove());mConteudo.innerHTML='';mConteudo.appendChild(clone);if(db.logo){logoDoc.src=db.logo;logoDoc.style.display='block';}mWa.href='#';mMail.href='#';modalPrint.classList.remove('hidden');requestAnimationFrame(()=>setTimeout(()=>window.print(),200));}
-function carregarLogo(){const inp=document.createElement('input');inp.type='file';inp.accept='image/*';inp.onchange=e=>{const r=new FileReader();r.onload=ev=>{db.logo=ev.target.result;aplicarLogo();logAudit('Atualizou logótipo');salvar();};r.readAsDataURL(e.target.files[0]);};inp.click();}
-function aplicarLogo(){if(!db.logo)return;[logoLogin,logoSide,logoDoc].forEach(el=>{if(el){el.src=db.logo;el.style.display='block';}});}
-function mudarSenhaAdminOuOp(){const n=prompt('Nova senha:');if(!n||n.length<4)return;if(isAdmin())db.adminPass=n;else{const op=db.operadores.find(o=>o.user===sessao.user);if(op)op.pass=n;}salvar();alert('Senha atualizada.');}
-function mudarSenhaFunc(){const n=prompt('Nova senha:');if(!n||n.length<4)return;const tr=db.trabs.find(t=>t.id===sessao.trabId);if(tr){tr.pass=n;salvar();alert('Senha atualizada!');}}
-function guardarBackup(){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(db,null,2)],{type:'application/json'}));a.download='JottaERP_Backup.json';a.click();}
-function apagar(lista,id,label){if(!exigirAdmin('apagar'))return;if(!confirm('Apagar '+label+'?'))return;db[lista]=(db[lista]||[]).filter(x=>x.id!==id);logAudit('Apagou '+label);salvar();}
-function editarItem(lista,id,label){if(!exigirAdmin('editar'))return;const item=(db[lista]||[]).find(x=>x.id===id);if(!item)return;for(const k in item){if(k==='id'||k==='tid'||k==='itens')continue;const nv=prompt(`Editar ${label} [${k}]:`,item[k]);if(nv!==null)item[k]=typeof item[k]==='number'?(parseFloat(nv)||0):nv;}logAudit('Editou '+label);salvar();}
-function addContato(e){e.preventDefault();db.contatos.unshift({id:uid(),tipo:ctTipo.value,nome:ctNome.value.trim(),nuit:ctNuit.value.trim(),tel:ctTel.value.trim(),email:ctEmail.value.trim(),end:ctEnd.value.trim()});e.target.reset();salvar();}
-function preencherClienteDoc(){const c=db.contatos.find(x=>x.nome===docClienteSel.value);if(c){docCliente.value=c.nome;docTel.value=c.tel||'';docEmail.value=c.email||'';}}
-function autoPreencherProdutoDoc(){const val=(itemDesc.value||'').trim().toLowerCase();if(!val)return;const prod=db.materiais.find(m=>{const combo=m.cod?`${m.cod} - ${m.nome}`.toLowerCase():m.nome.toLowerCase();return combo===val||m.nome.toLowerCase()===val||(m.cod&&m.cod.toLowerCase()===val);});if(prod)itemPreco.value=prod.pr;}
-function addItemDoc(){const desc=itemDesc.value.trim(),qtd=parseFloat(itemQtd.value)||1,preco=parseFloat(itemPreco.value)||0;if(!desc||preco<=0)return alert('Preencha item e preço.');itensDoc.push({desc,qtd,preco,total:qtd*preco});itemDesc.value='';itemPreco.value='';renderItensDoc();}
-function renderItensDoc(){docItensPreview.innerHTML=itensDoc.length?`<div style="border:1px solid var(--border);border-radius:8px;overflow:hidden;background:#fff">${itensDoc.map((it,i)=>`<div style="padding:7px 10px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between"><span><b>${i+1}.</b> ${it.desc} (${it.qtd} × ${fmt(it.preco)})</span><b>${fmt(it.total)}</b></div>`).join('')}</div>`:'';}
-function salvarDoc(){const cliente=docCliente.value.trim();if(!cliente||!itensDoc.length)return alert('Indique cliente e itens.');const tipo=docTipo.value,taxa=parseFloat(docIva.value)||0,sub=itensDoc.reduce((s,i)=>s+i.total,0),iva=sub*(taxa/100);const doc={id:uid(),num:`${tipo.slice(0,3)}-${db.docs.length+1}`,tipo,cliente,tel:docTel.value.trim(),email:docEmail.value.trim(),itens:[...itensDoc],sub,iva,total:sub+iva,pago:false,autor:sessao.nome,data:new Date().toLocaleDateString('pt-MZ')};db.docs.unshift(doc);itensDoc=[];renderItensDoc();docCliente.value='';salvar();verDoc(doc.id);}
-function virarFatura(id){if(!exigirAdmin('converter'))return;const c=db.docs.find(d=>d.id===id);if(!c)return;db.docs.unshift({...c,id:uid(),num:`FAT-${db.docs.length+1}`,tipo:'FATURA',pago:false,data:new Date().toLocaleDateString('pt-MZ')});salvar();}
-function liquidarDoc(id){if(!exigirAdmin('liquidar'))return;const d=db.docs.find(x=>x.id===id);if(!d||d.pago)return;d.pago=true;db.bancos[0].saldo+=d.tipo!=='COMPRA'?d.total:-d.total;salvar();}
-function verDoc(id){const d=db.docs.find(x=>x.id===id);if(!d)return;mTitulo.textContent=`${d.tipo} Nº ${d.num}`;mData.textContent='Data: '+d.data;mConteudo.innerHTML=`<p><b>Cliente:</b> ${d.cliente}</p><table><thead><tr><th>#</th><th>Material</th><th class="right">Qtd</th><th class="right">Unit.</th><th class="right">Total</th></tr></thead><tbody>${d.itens.map((it,i)=>`<tr><td>${i+1}</td><td>${it.desc}</td><td class="right">${it.qtd}</td><td class="right">${fmt(it.preco)}</td><td class="right">${fmt(it.total)}</td></tr>`).join('')}</tbody></table><div style="text-align:right;margin-top:10px">Subtotal: ${fmt(d.sub)}<br>IVA: ${fmt(d.iva)}<h4>Total: ${fmt(d.total)}</h4></div>`;const txt=`*Jotta Solution, Lda*\n${d.tipo} ${d.num} - ${d.cliente}\n\n`+d.itens.map((it,i)=>`${i+1}. ${it.desc} (${it.qtd} × ${fmt(it.preco)} = ${fmt(it.total)})`).join('\n')+`\n\n*Total: ${fmt(d.total)}*\nNIB Moza: 003400004967592210189`;const enc=encodeURIComponent(txt);mWa.href=`https://wa.me/${(d.tel||'').replace(/\D/g,'')}?text=${enc}`;mMail.href=`mailto:${d.email||''}?subject=${encodeURIComponent(d.tipo+' '+d.num)}&body=${enc}`;modalPrint.classList.remove('hidden');}
-function calcFases(){const v=parseFloat(propValor.value)||0,p1=parseFloat(pf1.value)||0,p2=parseFloat(pf2.value)||0,p3=parseFloat(pf3.value)||0;resFases.textContent=`Fases: ${fmt(v*p1/100)} / ${fmt(v*p2/100)} / ${fmt(v*p3/100)}`;}
-function salvarProposta(){const cliente=propCli.value.trim(),valor=parseFloat(propValor.value)||0;if(!cliente||valor<=0)return alert('Preencha cliente e valor.');const p={id:uid(),data:new Date().toLocaleDateString('pt-MZ'),cliente,assunto:propAssunto.value.trim(),valor,prazo:propPrazo.value.trim()||'A combinar',escopo:propEscopo.value.trim(),p1:parseFloat(pf1.value)||0,p2:parseFloat(pf2.value)||0,p3:parseFloat(pf3.value)||0,autor:sessao.nome};db.propostas.unshift(p);salvar();verProposta(p.id);}
-function verProposta(id){const p=db.propostas.find(x=>x.id===id);if(!p)return;mTitulo.textContent='CARTA DE PROPOSTA';mData.textContent='Data: '+p.data;mConteudo.innerHTML=`<p><b>Cliente:</b> ${p.cliente}</p><p><b>Assunto:</b> ${p.assunto}</p><p style="white-space:pre-line;margin:8px 0">${p.escopo}</p><p><b>Total:</b> ${fmt(p.valor)} | <b>Prazo:</b> ${p.prazo}</p>`;const enc=encodeURIComponent(`Jotta Solution, Lda - Proposta: ${p.assunto} (${fmt(p.valor)})`);mWa.href=`https://wa.me/?text=${enc}`;mMail.href=`mailto:?subject=Proposta&body=${enc}`;modalPrint.classList.remove('hidden');}
-function addObra(e){e.preventDefault();db.obras.unshift({id:uid(),nome:obNome.value.trim(),cli:obCli.value.trim(),orc:parseFloat(obOrc.value)||0,gasto:0});e.target.reset();salvar();}
-function addCustoObra(e){e.preventDefault();const o=db.obras.find(x=>x.id===Number(coObra.value));if(o)o.gasto+=parseFloat(coVal.value)||0;e.target.reset();salvar();}
-function addMat(e){e.preventDefault();const cod=mCod.value.trim(),nome=mNome.value.trim();if(db.materiais.some(m=>(m.nome&&m.nome.toLowerCase()===nome.toLowerCase())||(m.cod&&cod&&m.cod.toLowerCase()===cod.toLowerCase())))return alert('⛔ Produto ou código já registado!');db.materiais.unshift({id:uid(),cod,nome,un:mUn.value.trim(),pr:parseFloat(mPr.value)||0,qt:parseFloat(mQt.value)||0,min:parseFloat(mMin.value)||0});e.target.reset();salvar();}
-function movMat(e){e.preventDefault();const m=db.materiais.find(x=>x.id===Number(mvMat.value)),q=parseFloat(mvQt.value)||0;if(!m||q<=0)return;if(mvTipo.value==='SAIDA'){if(m.qt<q)return alert('Stock insuficiente.');m.qt-=q;const o=db.obras.find(x=>x.id===Number(mvObra.value));if(o)o.gasto+=q*m.pr;}else m.qt+=q;e.target.reset();salvar();}
-function addBanco(e){e.preventDefault();if(!exigirAdmin('contas'))return;db.bancos.push({id:uid(),tipo:bTipo.value,nome:bNome.value.trim(),num:bNum.value.trim(),saldo:parseFloat(bSaldo.value)||0,pin:bPin.value.trim()});e.target.reset();salvar();}
-function addTx(e){e.preventDefault();const b=db.bancos[Number(txBanco.value)],v=parseFloat(txVal.value)||0;b.saldo+=txTipo.value==='RECEITA'?v:-v;db.tx.unshift({id:uid(),data:new Date().toLocaleDateString('pt-MZ'),banco:b.nome,tipo:txTipo.value,desc:txDesc.value.trim(),valor:v});e.target.reset();salvar();}
-function addFisc(e){e.preventDefault();db.fisc.unshift({id:uid(),tipo:fTipo.value,mes:fMes.value,valor:parseFloat(fVal.value)||0,pago:false});e.target.reset();salvar();}
-function pagarFisc(id){if(!exigirAdmin('impostos'))return;const f=db.fisc.find(x=>x.id===id);if(!f||f.pago)return;f.pago=true;db.bancos[0].saldo-=f.valor;salvar();}
-function exportarCSV(){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([['Data;Conta;Tipo;Desc;Valor',...db.tx.map(t=>`${t.data};${t.banco};${t.tipo};${t.desc};${t.valor}`)].join('\n')],{type:'text/csv'}));a.download='movimentos.csv';a.click();}
-function addTrab(e){e.preventDefault();db.trabs.push({id:uid(),nome:trNome.value.trim(),cargo:trCargo.value.trim(),sal:parseFloat(trSal.value)||0,via:trVia.value,conta:trConta.value.trim(),user:trUser.value.trim(),pass:trPass.value});e.target.reset();salvar();}
-function addPonto(e){e.preventDefault();db.pontos.push({id:uid(),tid:Number(ptTrab.value),data:ptData.value,ext:parseFloat(ptExt.value)||0,falta:ptFalta.checked});e.target.reset();salvar();}
-function desbloquearFolhaComPin(){if(isAdmin()){folhaAutorizadaSessao=true;boxProcFolha.classList.remove('hidden');return true;}const op=(db.operadores||[]).find(o=>o.user===sessao.user);if(!op||!op.codSalario)return alert('⛔ Sem código de salários definido.');const cod=prompt('🔐 Digite o código de processamento de salários:');if(cod===null)return false;if(cod.trim()!==String(op.codSalario).trim()){alert('⛔ Código incorreto!');return false;}folhaAutorizadaSessao=true;boxProcFolha.classList.remove('hidden');alert('✅ Desbloqueado.');return true;}
-function procFolha(){if(!isAdmin()&&!folhaAutorizadaSessao&&!desbloquearFolhaComPin())return;const mes=mesFolha.value;if(!mes)return alert('Selecione o mês.');const pagos=new Map(db.folhas.filter(f=>f.mes===mes&&f.pago).map(f=>[f.tid,f]));db.folhas=db.folhas.filter(f=>f.mes!==mes);db.trabs.forEach(t=>{const pts=db.pontos.filter(p=>p.tid===t.id&&(p.data||'').startsWith(mes));const faltas=pts.filter(p=>p.falta).length,ext=pts.reduce((s,p)=>s+(p.ext||0),0);const bruto=Math.max(0,t.sal-faltas*(t.sal/22)+ext*(t.sal/176)*1.5),inss=bruto*.03,irps=bruto>20250?(bruto-20250)*.1:0,liq=bruto-inss-irps,prev=pagos.get(t.id);db.folhas.push({id:uid(),tid:t.id,mes,nome:t.nome,cargo:t.cargo,via:t.via,conta:t.conta,base:t.sal,inss,irps,liq,pago:!!prev,pagoEm:prev?prev.pagoEm:null,contaCortada:prev?prev.contaCortada:'---'});});salvar();}
-function abrirModalSalarioPin(id){const f=db.folhas.find(x=>x.id===id);if(!f||f.pago)return;folhaPagarId=id;salPinResumo.innerHTML=`<b>${f.nome}</b> (${f.mes}) — <b>${fmt(f.liq)}</b>`;salPinContaSel.innerHTML=db.bancos.map(b=>`<option value="${b.id}">${b.nome}</option>`).join('');salPinInput.value='';modalSalarioPin.classList.remove('hidden');}
-function fecharModalSalarioPin(){folhaPagarId=null;modalSalarioPin.classList.add('hidden');}
-function confirmarPagamentoSalario(){const f=db.folhas.find(x=>x.id===folhaPagarId),b=db.bancos.find(x=>x.id===Number(salPinContaSel.value));if(!f||!b)return;if(salPinInput.value.trim()!==b.pin)return alert('⛔ PIN da conta incorreto!');f.pago=true;f.pagoEm=new Date().toLocaleString('pt-MZ');f.contaCortada=b.nome;b.saldo-=f.liq;db.tx.unshift({id:uid(),data:new Date().toLocaleDateString('pt-MZ'),banco:b.nome,tipo:'DESPESA',desc:`Salário ${f.nome} (${f.mes})`,valor:f.liq});fecharModalSalarioPin();salvar();}
-function verRecibo(id){const f=db.folhas.find(x=>x.id===id);if(!f)return;mTitulo.textContent='RECIBO';mData.textContent=f.mes;mConteudo.innerHTML=`<p><b>${f.nome}</b> | Base: ${fmt(f.base)} | INSS: ${fmt(f.inss)} | IRPS: ${fmt(f.irps)} | <b>Líquido: ${fmt(f.liq)}</b></p>`;modalPrint.classList.remove('hidden');}
-function addRel(e,tipo){e.preventDefault();db.rels.unshift({id:uid(),data:new Date().toLocaleDateString('pt-MZ'),tipo,tit:tipo==='OBRA'?rTitO.value:rTitR.value,txt:tipo==='OBRA'?rTxtO.value:rTxtR.value,autor:sessao.nome});e.target.reset();salvar();}
-function addOp(e){e.preventDefault();if(!exigirAdmin('operadores'))return;db.operadores.push({id:uid(),nome:opNome.value.trim(),user:opUserCad.value.trim(),pass:opPassCad.value,codSalario:opCodSal.value.trim()});e.target.reset();salvar();}
-function renderCharts(){const ent=db.tx.filter(t=>t.tipo==='RECEITA').reduce((s,t)=>s+t.valor,0),sai=db.tx.filter(t=>t.tipo==='DESPESA').reduce((s,t)=>s+t.valor,0),m=Math.max(ent,sai,1);chartFluxo.innerHTML=`<svg viewBox="0 0 360 90" width="100%"><rect x="0" y="10" width="${ent/m*240}" height="20" fill="#059669"/><text x="248" y="24" font-size="11">${fmt(ent)}</text><rect x="0" y="45" width="${sai/m*240}" height="20" fill="#dc2626"/><text x="248" y="59" font-size="11">${fmt(sai)}</text></svg>`;chartObras.innerHTML=db.obras.slice(0,5).map(o=>`<div style="margin-bottom:6px"><b>${o.nome}</b>: ${fmt(o.gasto)} / ${fmt(o.orc)}</div>`).join('')||'<small>Sem obras.</small>';}
-function renderMovs(){const q=(filtroMov.value||'').toLowerCase();tMovs.innerHTML=db.tx.filter(t=>!q||t.desc.toLowerCase().includes(q)).map(t=>`<tr><td>${t.data}</td><td>${t.banco}</td><td>${t.desc}</td><td class="right">${fmt(t.valor)}</td><td>${isAdmin()?`<button onclick="apagar('tx',${t.id},'Mov')" class="btn btn-red btn-sm">🗑️</button>`:''}</td></tr>`).join('');}
-function renderPortalFunc(){const tr=db.trabs.find(t=>t.id===sessao.trabId);if(!tr)return;pfNome.textContent='Portal — '+tr.nome;tPortalFolhas.innerHTML=db.folhas.filter(f=>f.tid===tr.id).map(f=>`<tr><td>${f.mes}</td><td>${fmt(f.base)}</td><td>${fmt(f.inss)}</td><td>${fmt(f.irps)}</td><td><b>${fmt(f.liq)}</b></td><td>${f.contaCortada||'---'}</td><td>${f.pago?'Pago':'Pendente'}</td><td><button onclick="verRecibo(${f.id})" class="btn btn-dark btn-sm">Recibo</button></td></tr>`).join('');}
-function render(){
-  const tot=db.bancos.reduce((s,b)=>s+(b.saldo||0),0),sai=db.tx.filter(t=>t.tipo==='DESPESA').reduce((s,t)=>s+t.valor,0);
-  kTotal.textContent=isAdmin()?fmt(tot):'🔒 Restrito';kMoza.textContent=isAdmin()?fmt(db.bancos[0]?.saldo||0):'🔒 Restrito';kSaidas.textContent=fmt(sai);kCounts.textContent=`${db.obras.length} / ${db.trabs.length}`;
-  const baixos=db.materiais.filter(m=>m.qt<=(m.min||0));stockAlertBox.classList.toggle('hidden',!baixos.length);if(baixos.length)stockAlertBox.textContent='⚠️ Stock baixo: '+baixos.map(m=>m.nome).join(', ');
-  renderCharts();
-  tDashTx.innerHTML=db.tx.slice(0,8).map(t=>`<tr><td>${t.data}</td><td>${t.banco}</td><td>${t.tipo}</td><td>${t.desc}</td><td class="right">${fmt(t.valor)}</td></tr>`).join('');
-  docClienteSel.innerHTML='<option value="">-- Selecionar --</option>'+db.contatos.map(c=>`<option value="${c.nome}">${c.nome}</option>`).join('');
-  tDocs.innerHTML=db.docs.map(d=>`<tr><td><b>${d.num}</b></td><td>${d.tipo}</td><td>${d.cliente}</td><td class="right">${fmt(d.total)}</td><td>${d.pago?'Pago':'Pendente'}</td><td>${d.autor||'-'}</td><td class="flex"><button onclick="verDoc(${d.id})" class="btn btn-dark btn-sm">PDF</button>${d.tipo==='COTACAO'?`<button onclick="virarFatura(${d.id})" class="btn btn-blue btn-sm">→ Fatura</button>`:''}${!d.pago&&isAdmin()?`<button onclick="liquidarDoc(${d.id})" class="btn btn-green btn-sm">Pagar</button>`:''}${isAdmin()?`<button onclick="apagar('docs',${d.id},'${d.num}')" class="btn btn-red btn-sm">🗑️</button>`:''}</td></tr>`).join('');
-  tProps.innerHTML=db.propostas.map(p=>`<tr><td>${p.data}</td><td>${p.cliente}</td><td>${p.assunto}</td><td class="right">${fmt(p.valor)}</td><td>${p.p1}/${p.p2}/${p.p3}%</td><td class="flex"><button onclick="verProposta(${p.id})" class="btn btn-blue btn-sm">Carta</button>${isAdmin()?`<button onclick="apagar('propostas',${p.id},'Prop')" class="btn btn-red btn-sm">🗑️</button>`:''}</td></tr>`).join('');
-  tContatos.innerHTML=db.contatos.map(c=>`<tr><td>${c.tipo}</td><td>${c.nome}</td><td>${c.nuit||'-'}</td><td>${c.tel||''}</td><td>${c.end||''}</td><td>${isAdmin()?`<button onclick="apagar('contatos',${c.id},'Cont')" class="btn btn-red btn-sm">🗑️</button>`:''}</td></tr>`).join('');
-  coObra.innerHTML=mvObra.innerHTML=db.obras.map(o=>`<option value="${o.id}">${o.nome}</option>`).join('');
-  tObras.innerHTML=db.obras.map(o=>`<tr><td>${o.nome}</td><td>${o.cli}</td><td class="right">${fmt(o.orc)}</td><td class="right">${fmt(o.gasto)}</td><td class="right">${fmt(o.orc-o.gasto)}</td><td>${isAdmin()?`<button onclick="apagar('obras',${o.id},'Obra')" class="btn btn-red btn-sm">🗑️</button>`:''}</td></tr>`).join('');
-  mvMat.innerHTML=db.materiais.map(m=>`<option value="${m.id}">${m.cod?m.cod+' - ':''}${m.nome} (${m.qt})</option>`).join('');
-  listaProdutosStock.innerHTML=db.materiais.map(m=>`<option value="${m.cod?m.cod+' - '+m.nome:m.nome}">${fmt(m.pr)}</option>`).join('');
-  tStock.innerHTML=db.materiais.map(m=>`<tr><td><b>${m.cod||'-'}</b></td><td>${m.nome}</td><td>${m.un}</td><td class="right">${fmt(m.pr)}</td><td class="right">${m.qt}</td><td class="right">${m.min||0}</td><td>${isAdmin()?`<button onclick="apagar('materiais',${m.id},'Mat')" class="btn btn-red btn-sm">🗑️</button>`:''}</td></tr>`).join('');
-  txBanco.innerHTML=db.bancos.map((b,i)=>`<option value="${i}">${b.nome}</option>`).join('');
-  listaBancos.innerHTML=db.bancos.map(b=>`<div class="card" style="margin:0"><b>${b.nome}</b><br><small>${b.num||'-'}</small><h4>${isAdmin()?fmt(b.saldo):'🔒'}</h4>${isAdmin()?`<small>PIN: <code>${b.pin}</code></small>`:''}</div>`).join('');
-  tFisc.innerHTML=db.fisc.map(f=>`<tr><td>${f.tipo}</td><td>${f.mes}</td><td class="right">${fmt(f.valor)}</td><td>${f.pago?'Pago':'Pendente'}</td><td>${!f.pago&&isAdmin()?`<button onclick="pagarFisc(${f.id})" class="btn btn-green btn-sm">Pagar</button>`:''}</td></tr>`).join('');
-  ptTrab.innerHTML=db.trabs.map(t=>`<option value="${t.id}">${t.nome}</option>`).join('');
-  tTrabs.innerHTML=db.trabs.map(t=>`<tr><td>${t.nome}</td><td>${t.cargo}</td><td class="right">${fmt(t.sal)}</td><td>${t.via}: ${t.conta}</td><td>${t.user}</td><td>${isAdmin()?`<button onclick="apagar('trabs',${t.id},'Trab')" class="btn btn-red btn-sm">🗑️</button>`:''}</td></tr>`).join('');
-  tFolhas.innerHTML=db.folhas.map(f=>`<tr><td>${f.mes}</td><td>${f.nome}</td><td>${f.via}: ${f.conta}</td><td class="right">${fmt(f.base)}</td><td class="right">${fmt(f.inss)}</td><td class="right">${fmt(f.irps)}</td><td class="right"><b>${fmt(f.liq)}</b></td><td>${f.contaCortada||'---'}</td><td>${f.pago?'Pago':'Pendente'}</td><td class="flex">${!f.pago?`<button onclick="abrirModalSalarioPin(${f.id})" class="btn btn-green btn-sm">🔐 Pagar</button>`:''}<button onclick="verRecibo(${f.id})" class="btn btn-dark btn-sm">Recibo</button></td></tr>`).join('');
-  tRels.innerHTML=db.rels.map(r=>`<tr><td>${r.data}</td><td>${r.tipo}</td><td>${r.tit}</td><td>${r.txt}</td><td>${r.autor}</td><td>${isAdmin()?`<button onclick="apagar('rels',${r.id},'Rel')" class="btn btn-red btn-sm">🗑️</button>`:''}</td></tr>`).join('');
-  tOps.innerHTML=db.operadores.map(o=>`<tr><td>${o.nome}</td><td>${o.user}</td><td>${o.pass}</td><td><code>${o.codSalario||'-'}</code></td><td>${isAdmin()?`<button onclick="apagar('operadores',${o.id},'Op')" class="btn btn-red btn-sm">🗑️</button>`:''}</td></tr>`).join('');
-  tAudit.innerHTML=db.auditoria.map(a=>`<tr><td>${a.data}</td><td>${a.quem}</td><td>${a.acao}</td></tr>`).join('');
-  renderMovs();
-}
-pullNuvem(false);
-setInterval(()=>{if(sessao.role)pullNuvem(false);},25000);
-</script>
-</body>
-</html>
+          <input id="bPin" type="password" placeholder="PIN da Conta" required><button class="btn btn-
