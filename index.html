@@ -430,11 +430,14 @@
           </form>
         </div>
         <div class="card">
-          <h4 style="margin-bottom:10px">🧮 Processar Folha Salarial</h4>
-          <p style="font-size:12px;color:var(--muted);margin-bottom:8px">Gera a folha do mês. Operadores precisam do código de processamento salarial; para pagar, é exigido o PIN da conta.</p>
-          <div class="flex">
+          <div class="between" style="margin-bottom:8px">
+            <h4>🧮 Processar Folha Salarial</h4>
+            <button type="button" onclick="desbloquearFolhaComPin()" class="btn btn-amber btn-sm">🔐 Validar PIN Salários</button>
+          </div>
+          <p style="font-size:12px;color:var(--muted);margin-bottom:8px">Operadores precisam validar o código de processamento salarial; para pagar, é exigido o PIN da conta.</p>
+          <div id="boxProcFolha" class="flex hidden">
             <input id="mesFolha" type="month" style="flex:1">
-            <button onclick="procFolha()" class="btn btn-green">Processar Salários</button>
+            <button type="button" onclick="procFolha()" class="btn btn-green">Processar Salários</button>
           </div>
         </div>
       </div>
@@ -598,6 +601,7 @@ let db = JSON.parse(localStorage.getItem(STORAGE_KEY)) || defaultDb();
 let sessao = { role:'', nome:'', user:'', trabId:null };
 let itensDoc = [];
 let folhaPagarId = null;
+let folhaAutorizadaSessao = false;
 
 function normalizarBancos(){
   if(!Array.isArray(db.bancos)) db.bancos = defaultDb().bancos;
@@ -703,6 +707,7 @@ function entrarAdmin(){
   const p = document.getElementById('admPass').value;
   if(u==='admin' && (p===db.adminPass || (!db.adminPass && p==='jotta123'))){
     sessao = {role:'ADMIN',nome:'Administrador',user:'admin',trabId:null};
+    folhaAutorizadaSessao = true;
     iniciarApp();
   } else alert('Credenciais de Administrador inválidas.');
 }
@@ -713,6 +718,7 @@ function entrarOp(){
   const op = (db.operadores||[]).find(o=>o.user===u && o.pass===p);
   if(op){
     sessao = {role:'OPERADOR',nome:op.nome,user:op.user,trabId:null};
+    folhaAutorizadaSessao = false;
     iniciarApp();
   } else alert('Operador ou senha inválidos.');
 }
@@ -735,6 +741,7 @@ function iniciarApp(){
   document.getElementById('userBadge').textContent = `${sessao.nome} [${sessao.role}]`;
   document.querySelectorAll('.admin-only').forEach(el=>el.classList.toggle('hidden',!isAdmin()));
   document.getElementById('mesFolha').value = new Date().toISOString().slice(0,7);
+  document.getElementById('boxProcFolha').classList.toggle('hidden', !isAdmin() && !folhaAutorizadaSessao);
   logAudit('Iniciou sessão');
   aplicarLogo();
   salvar(true);
@@ -753,10 +760,19 @@ function imprimirPaginaAtual(){
   const titulo = document.getElementById('tabTitle').textContent || 'Documento';
   mTitulo.textContent = titulo.toUpperCase();
   mData.textContent = `Data: ${new Date().toLocaleDateString('pt-MZ')}`;
-  mConteudo.innerHTML = ativa ? ativa.innerHTML : '';
+  if(!ativa) return;
+
+  const clone = ativa.cloneNode(true);
+  clone.querySelectorAll('.no-print, button, input, select, textarea, form').forEach(el=>el.remove());
+  mConteudo.innerHTML = '';
+  mConteudo.appendChild(clone);
+
+  const logoEl = document.getElementById('logoDoc');
+  if(db.logo && logoEl){ logoEl.src = db.logo; logoEl.style.display='block'; }
+
   mWa.href='#'; mMail.href='#';
   modalPrint.classList.remove('hidden');
-  setTimeout(()=>window.print(), 120);
+  requestAnimationFrame(()=>setTimeout(()=>window.print(), 200));
 }
 
 function carregarLogo(){
@@ -892,7 +908,19 @@ function addItemDoc(){
 }
 
 function renderItensDoc(){
-  docItensPreview.innerHTML = itensDoc.map((it,i)=>`${i+1}. ${it.desc} (${it.qtd} × ${fmt(it.preco)}) = <b>${fmt(it.total)}</b>`).join(' | ');
+  if(!itensDoc.length){
+    docItensPreview.innerHTML = '<small style="color:var(--muted)">Nenhum item adicionado.</small>';
+    return;
+  }
+  docItensPreview.innerHTML = `
+    <div style="border:1px solid var(--border);border-radius:8px;overflow:hidden;background:#fff">
+      ${itensDoc.map((it,i)=>`
+        <div style="padding:7px 10px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;gap:8px">
+          <span><b>${i+1}.</b> ${it.desc} — <i>${it.qtd} × ${fmt(it.preco)}</i></span>
+          <b>${fmt(it.total)}</b>
+        </div>
+      `).join('')}
+    </div>`;
 }
 
 function salvarDoc(){
@@ -941,18 +969,46 @@ function verDoc(id){
   if(!d) return;
   mTitulo.textContent = `${d.tipo} Nº ${d.num}`;
   mData.textContent = `Data: ${d.data}`;
-  const rows = d.itens.map((it,i)=>`<tr><td>${i+1}</td><td>${it.desc}</td><td class="right">${it.qtd}</td><td class="right">${fmt(it.preco)}</td><td class="right">${fmt(it.total)}</td></tr>`).join('');
+  const rows = d.itens.map((it,i)=>`
+    <tr>
+      <td>${i+1}</td><td>${it.desc}</td><td class="right">${it.qtd}</td>
+      <td class="right">${fmt(it.preco)}</td><td class="right">${fmt(it.total)}</td>
+    </tr>`).join('');
   mConteudo.innerHTML = `
     <p style="margin-bottom:8px"><b>Cliente/Entidade:</b> ${d.cliente}</p>
-    <table><thead><tr><th>#</th><th>Descrição</th><th class="right">Qtd</th><th class="right">Unit.</th><th class="right">Total</th></tr></thead><tbody>${rows}</tbody></table>
+    <table><thead><tr><th>#</th><th>Material / Descrição</th><th class="right">Qtd</th><th class="right">Unit.</th><th class="right">Total</th></tr></thead><tbody>${rows}</tbody></table>
     <div style="text-align:right;margin-top:10px">
       <div>Subtotal: ${fmt(d.sub)}</div>
       <div>IVA: ${fmt(d.iva)}</div>
       <h4>Total: ${fmt(d.total)}</h4>
     </div>`;
-  const msg = encodeURIComponent(`Jotta Solution, Lda - ${d.tipo} ${d.num} para ${d.cliente}: ${fmt(d.total)}. NIB Moza Banco: 003400004967592210189.`);
-  mWa.href = `https://wa.me/${(d.tel||'').replace(/\D/g,'')}?text=${msg}`;
-  mMail.href = `mailto:${d.email||''}?subject=${encodeURIComponent(d.tipo+' '+d.num+' - Jotta Solution')}&body=${msg}`;
+
+  const linhasItensTexto = d.itens.map((it,i)=>
+    `${i+1}. ${it.desc}\n   Qtd: ${it.qtd} | Unit: ${fmt(it.preco)} | Subtotal: ${fmt(it.total)}`
+  ).join('\n');
+
+  const textoMensagem = [
+    `*Jotta Solution, Lda*`,
+    `NUIT: 402047054 | Tel: 848866254 / 879026513`,
+    `${d.tipo} Nº: *${d.num}* | Data: ${d.data}`,
+    `Cliente: *${d.cliente}*`,
+    ``,
+    `*Materiais / Itens:*`,
+    linhasItensTexto,
+    ``,
+    `Subtotal: ${fmt(d.sub)}`,
+    `IVA: ${fmt(d.iva)}`,
+    `*Total: ${fmt(d.total)}*`,
+    ``,
+    `Dados Bancários: Moza Banco`,
+    `NIB: 003400004967592210189`,
+    `Titular: Jotta Solution, Lda`
+  ].join('\n');
+
+  const codificada = encodeURIComponent(textoMensagem);
+  const telLimpo = (d.tel||'').replace(/\D/g,'');
+  mWa.href = telLimpo ? `https://wa.me/${telLimpo}?text=${codificada}` : `https://wa.me/?text=${codificada}`;
+  mMail.href = `mailto:${d.email||''}?subject=${encodeURIComponent(`${d.tipo} ${d.num} - Jotta Solution, Lda`)}&body=${codificada}`;
   modalPrint.classList.remove('hidden');
 }
 
@@ -995,7 +1051,7 @@ function verProposta(id){
         <tr><td>3ª Fase</td><td>Conclusão / Entrega</td><td class="right">${p.p3}%</td><td class="right">${fmt(p.valor*p.p3/100)}</td></tr>
       </tbody>
     </table>`;
-  const msg = encodeURIComponent(`Jotta Solution, Lda - Proposta ${p.assunto} (${fmt(p.valor)}).`);
+  const msg = encodeURIComponent(`Jotta Solution, Lda - Proposta: ${p.assunto}\nCliente: ${p.cliente}\nPrazo: ${p.prazo}\nValor Total: ${fmt(p.valor)}\nNIB Moza Banco: 003400004967592210189`);
   mWa.href = `https://wa.me/?text=${msg}`;
   mMail.href = `mailto:?subject=${encodeURIComponent('Proposta - '+p.assunto)}&body=${msg}`;
   modalPrint.classList.remove('hidden');
@@ -1032,13 +1088,8 @@ function addMat(e){
   }
 
   db.materiais.unshift({
-    id:uid(),
-    cod:cod,
-    nome:nome,
-    un:mUn.value.trim(),
-    pr:parseFloat(mPr.value)||0,
-    qt:parseFloat(mQt.value)||0,
-    min:parseFloat(mMin.value)||0
+    id:uid(), cod:cod, nome:nome, un:mUn.value.trim(),
+    pr:parseFloat(mPr.value)||0, qt:parseFloat(mQt.value)||0, min:parseFloat(mMin.value)||0
   });
   logAudit(`Cadastrou material ${cod} - ${nome}`);
   e.target.reset();
@@ -1123,300 +1174,17 @@ function addPonto(e){
   logAudit('Registou ponto'); e.target.reset(); salvar();
 }
 
-function procFolha(){
-  const mes = mesFolha.value;
-  if(!mes) return alert('Selecione o mês.');
-  if(!db.trabs.length) return alert('Nenhum trabalhador cadastrado.');
-
-  if(sessao.role === 'OPERADOR'){
-    const opAtual = (db.operadores || []).find(o => o.user === sessao.user);
-    if(!opAtual || !opAtual.codSalario){
-      alert('⛔ Este operador não tem um Código de Processamento de Salários definido pelo Administrador.');
-      return;
-    }
-    const codDigitado = prompt('🔐 Autorização de Operador:\nDigite o seu código de processamento de salários (diferente do PIN da conta):');
-    if(codDigitado === null) return;
-    if(codDigitado.trim() !== opAtual.codSalario){
-      alert('⛔ Código incorreto! Processamento de salários bloqueado.');
-      logAudit(`ALERTA: Tentativa falhada de processar salários por ${sessao.nome} (código inválido)`);
-      salvar();
-      return;
-    }
+function desbloquearFolhaComPin(){
+  if(isAdmin()){
+    folhaAutorizadaSessao = true;
+    document.getElementById('boxProcFolha').classList.remove('hidden');
+    return true;
   }
-
-  const pagosMap = new Map(db.folhas.filter(f=>f.mes===mes && f.pago).map(f=>[f.tid,f]));
-  db.folhas = db.folhas.filter(f=>f.mes!==mes);
-  db.trabs.forEach(t=>{
-    const pts = db.pontos.filter(p=>p.tid===t.id && (p.data||'').startsWith(mes));
-    const faltas = pts.filter(p=>p.falta).length;
-    const ext = pts.reduce((s,p)=>s+(p.ext||0),0);
-    const bruto = Math.max(0, t.sal - faltas*(t.sal/22) + ext*(t.sal/176)*1.5);
-    const inss = bruto * 0.03;
-    const irps = bruto > 20250 ? (bruto - 20250)*0.10 : 0;
-    const liq = bruto - inss - irps;
-    const prev = pagosMap.get(t.id);
-    db.folhas.push({
-      id:uid(),tid:t.id,mes,nome:t.nome,cargo:t.cargo,via:t.via,conta:t.conta,
-      base:t.sal,inss,irps,liq,pago:!!prev,pagoEm:prev?prev.pagoEm:null,contaCortada:prev?(prev.contaCortada||'---'):'---'
-    });
-  });
-  logAudit(`Processou folha salarial ${mes}`);
-  salvar();
-}
-
-function abrirModalSalarioPin(id){
-  const f = db.folhas.find(x=>x.id===id);
-  if(!f || f.pago) return;
-  if(!db.bancos.length) return alert('Nenhuma conta da empresa cadastrada!');
-  folhaPagarId = id;
-  salPinResumo.innerHTML = `
-    <div><b>Trabalhador:</b> ${f.nome} (${f.mes})</div>
-    <div><b>Destino:</b> ${f.via} — ${f.conta}</div>
-    <div><b>Líquido a Cortar:</b> <span style="color:var(--red);font-weight:800">${fmt(f.liq)}</span></div>`;
-  salPinContaSel.innerHTML = db.bancos.map(b=>
-    `<option value="${b.id}">${b.nome} [${b.tipo}] — Saldo: ${isAdmin() ? fmt(b.saldo) : 'Protegido'}</option>`
-  ).join('');
-  salPinInput.value = '';
-  modalSalarioPin.classList.remove('hidden');
-}
-
-function fecharModalSalarioPin(){
-  folhaPagarId = null;
-  modalSalarioPin.classList.add('hidden');
-}
-
-function confirmarPagamentoSalario(){
-  const f = db.folhas.find(x=>x.id===folhaPagarId);
-  const contaId = Number(salPinContaSel.value);
-  const pin = salPinInput.value.trim();
-  const b = db.bancos.find(x=>x.id===contaId);
-  if(!f || !b) return;
-
-  if(pin !== b.pin){
-    alert(`⛔ PIN incorreto para a conta "${b.nome}"! Pagamento bloqueado.`);
-    logAudit(`ALERTA: Tentativa falhada de pagar salário de ${f.nome} via ${b.nome} (PIN errado)`);
-    salvar();
-    return;
+  const opAtual = (db.operadores||[]).find(o=>o.user===sessao.user);
+  if(!opAtual || !opAtual.codSalario){
+    alert('⛔ Este operador não tem Código de Processamento de Salários definido pelo Administrador.');
+    return false;
   }
-
-  if(b.saldo < f.liq){
-    if(!confirm(`A conta ${b.nome} tem saldo inferior ao salário. Confirmar mesmo assim?`)) return;
-  }
-
-  f.pago = true;
-  f.pagoEm = new Date().toLocaleString('pt-MZ');
-  f.contaCortada = `${b.nome} (${b.tipo})`;
-  b.saldo -= f.liq;
-
-  db.tx.unshift({
-    id:uid(),data:new Date().toLocaleDateString('pt-MZ'),banco:b.nome,tipo:'DESPESA',
-    desc:`Salário ${f.nome} (${f.mes}) → ${f.via}: ${f.conta}`,valor:f.liq
-  });
-
-  logAudit(`Pagou salário de ${f.nome} (${fmt(f.liq)}) cortado de ${b.nome} [${b.tipo}]`);
-  fecharModalSalarioPin();
-  salvar();
-  alert(`✅ Salário pago e registado! Cortado de: ${b.nome} (${b.tipo}).`);
-}
-
-function verRecibo(id){
-  const f = db.folhas.find(x=>x.id===id);
-  if(!f) return;
-  mTitulo.textContent = 'RECIBO DE VENCIMENTO';
-  mData.textContent = `Mês: ${f.mes}`;
-  mConteudo.innerHTML = `
-    <p><b>Trabalhador:</b> ${f.nome} (${f.cargo})</p>
-    <p><b>Destino:</b> ${f.via} — ${f.conta} | <b>Conta Pagadora:</b> ${f.contaCortada||'---'}</p>
-    <p><b>Estado:</b> ${f.pago ? 'Pago ('+f.pagoEm+')' : 'Pendente'}</p>
-    <table style="margin-top:10px">
-      <tr><td>Salário Base</td><td class="right">${fmt(f.base)}</td></tr>
-      <tr><td>INSS (3%)</td><td class="right">-${fmt(f.inss)}</td></tr>
-      <tr><td>IRPS</td><td class="right">-${fmt(f.irps)}</td></tr>
-      <tr><th>Líquido</th><th class="right">${fmt(f.liq)}</th></tr>
-    </table>`;
-  mWa.href='#'; mMail.href='#';
-  modalPrint.classList.remove('hidden');
-}
-
-// RELATÓRIOS & EQUIPA
-function addRel(e,tipo){
-  e.preventDefault();
-  const tit = tipo==='OBRA'?rTitO.value:rTitR.value;
-  const txt = tipo==='OBRA'?rTxtO.value:rTxtR.value;
-  db.rels.unshift({id:uid(),data:new Date().toLocaleDateString('pt-MZ'),tipo,tit,txt,autor:sessao.nome});
-  logAudit(`Registou ${tipo}: ${tit}`); e.target.reset(); salvar();
-}
-
-function addOp(e){
-  e.preventDefault();
-  if(!exigirAdmin('cadastrar operador')) return;
-  db.operadores.push({
-    id:uid(),
-    nome:opNome.value.trim(),
-    user:opUserCad.value.trim(),
-    pass:opPassCad.value,
-    codSalario:opCodSal.value.trim()
-  });
-  logAudit(`Cadastrou operador ${opNome.value}`); e.target.reset(); salvar();
-}
-
-// GRÁFICOS SVG
-function renderCharts(){
-  const ent = db.tx.filter(t=>t.tipo==='RECEITA').reduce((s,t)=>s+t.valor,0);
-  const sai = db.tx.filter(t=>t.tipo==='DESPESA').reduce((s,t)=>s+t.valor,0);
-  const maxF = Math.max(ent,sai,1);
-  chartFluxo.innerHTML = `
-    <svg viewBox="0 0 360 110" width="100%">
-      <text x="0" y="24" font-size="12" fill="#0f172a">Entradas</text>
-      <rect x="80" y="10" width="${(ent/maxF)*200}" height="22" rx="4" fill="#059669"/>
-      <text x="288" y="25" font-size="11" fill="#334155">${fmt(ent)}</text>
-      <text x="0" y="66" font-size="12" fill="#0f172a">Saídas</text>
-      <rect x="80" y="52" width="${(sai/maxF)*200}" height="22" rx="4" fill="#dc2626"/>
-      <text x="288" y="67" font-size="11" fill="#334155">${fmt(sai)}</text>
-    </svg>`;
-
-  if(!db.obras.length){ chartObras.innerHTML = '<small style="color:var(--muted)">Sem obras registadas.</small>'; return; }
-  const maxO = Math.max(...db.obras.map(o=>Math.max(o.orc||0,o.gasto||0)),1);
-  chartObras.innerHTML = db.obras.slice(0,5).map(o=>`
-    <div style="margin-bottom:8px">
-      <div class="between" style="font-size:12px"><b>${o.nome}</b><span>${fmt(o.gasto)} / ${fmt(o.orc)}</span></div>
-      <div style="background:#e2e8f0;height:10px;border-radius:6px;overflow:hidden;margin-top:3px">
-        <div style="width:${Math.min(100,(o.gasto/maxO)*100)}%;height:100%;background:${o.gasto>o.orc?'#dc2626':'#2563eb'}"></div>
-      </div>
-    </div>`).join('');
-}
-
-function renderMovs(){
-  const q = (filtroMov.value||'').toLowerCase();
-  const todos = [
-    ...db.tx.map(t=>({lista:'tx',id:t.id,data:t.data,orig:t.banco,desc:`${t.tipo}: ${t.desc}`,val:t.tipo==='DESPESA'?-t.valor:t.valor})),
-    ...db.docs.map(d=>({lista:'docs',id:d.id,data:d.data,orig:'Doc',desc:`${d.num} - ${d.cliente}`,val:d.total})),
-    ...db.folhas.map(f=>({lista:'folhas',id:f.id,data:f.pagoEm||f.mes,orig:'RH',desc:`Salário ${f.nome} (${f.contaCortada||'Pendente'})`,val:-f.liq}))
-  ].filter(m=>!q || `${m.orig} ${m.desc} ${m.data}`.toLowerCase().includes(q));
-  tMovs.innerHTML = todos.map(m=>`
-    <tr>
-      <td>${m.data}</td><td>${m.orig}</td><td>${m.desc}</td><td class="right">${fmt(m.val)}</td>
-      <td class="flex">${isAdmin()?`<button onclick="editarItem('${m.lista}',${m.id},'Movimento')" class="btn btn-out btn-sm">✏️</button><button onclick="apagar('${m.lista}',${m.id},'Movimento')" class="btn btn-red btn-sm">🗑️</button>`:'-'}</td>
-    </tr>`).join('');
-}
-
-function renderPortalFunc(){
-  const tr = db.trabs.find(t=>t.id===sessao.trabId);
-  if(!tr) return;
-  pfNome.textContent = `Portal — ${tr.nome}`;
-  pfMeta.textContent = `${tr.cargo} | ${tr.via}: ${tr.conta}`;
-  const minhas = db.folhas.filter(f=>f.tid===tr.id);
-  tPortalFolhas.innerHTML = minhas.length ? minhas.map(f=>`
-    <tr>
-      <td>${f.mes}</td><td class="right">${fmt(f.base)}</td><td class="right">${fmt(f.inss)}</td>
-      <td class="right">${fmt(f.irps)}</td><td class="right"><b>${fmt(f.liq)}</b></td>
-      <td>${f.contaCortada||'---'}</td>
-      <td>${f.pago?`<span class="badge b-ok">Pago</span> <small>${f.pagoEm||''}</small>`:`<span class="badge b-warn">Pendente</span>`}</td>
-      <td><button onclick="verRecibo(${f.id})" class="btn btn-dark btn-sm">🖨️ Recibo</button></td>
-    </tr>`).join('') : '<tr><td colspan="8">Sem folhas processadas.</td></tr>';
-}
-
-function render(){
-  const tot = db.bancos.reduce((s,b)=>s+(b.saldo||0),0);
-  const saidas = db.tx.filter(t=>t.tipo==='DESPESA').reduce((s,t)=>s+(t.valor||0),0);
-  kTotal.textContent = isAdmin() ? fmt(tot) : '🔒 Restrito';
-  kMoza.textContent = isAdmin() ? fmt(db.bancos[0]?.saldo||0) : '🔒 Restrito';
-  kSaidas.textContent = fmt(saidas);
-  kCounts.textContent = `${db.obras.length} / ${db.trabs.length}`;
-
-  const baixos = db.materiais.filter(m=>m.qt <= (m.min||0));
-  stockAlertBox.classList.toggle('hidden', !baixos.length);
-  if(baixos.length) stockAlertBox.textContent = `⚠️ Alerta de Stock Baixo: ${baixos.map(m=>`${m.nome} (${m.qt} ${m.un})`).join(', ')}`;
-
-  renderCharts();
-  tDashTx.innerHTML = db.tx.slice(0,8).map(t=>`<tr><td>${t.data}</td><td>${t.banco}</td><td>${t.tipo}</td><td>${t.desc}</td><td class="right">${fmt(t.valor)}</td></tr>`).join('');
-
-  docClienteSel.innerHTML = '<option value="">-- Selecionar --</option>' + db.contatos.map(c=>`<option value="${c.nome}">${c.nome} (${c.tipo})</option>`).join('');
-  tDocs.innerHTML = db.docs.map(d=>`
-    <tr>
-      <td><b>${d.num}</b></td><td>${d.tipo}</td><td>${d.cliente}</td><td class="right">${fmt(d.total)}</td>
-      <td>${d.pago?'<span class="badge b-ok">Pago</span>':'<span class="badge b-warn">Pendente</span>'}</td>
-      <td>${d.autor||'-'}</td>
-      <td class="flex">
-        <button onclick="verDoc(${d.id})" class="btn btn-dark btn-sm">PDF</button>
-        ${d.tipo==='COTACAO'?`<button onclick="virarFatura(${d.id})" class="btn btn-blue btn-sm">→ Fatura</button>`:''}
-        ${!d.pago && isAdmin()?`<button onclick="liquidarDoc(${d.id})" class="btn btn-green btn-sm">Pagar</button>`:''}
-        ${isAdmin()?`<button onclick="editarItem('docs',${d.id},'${d.num}')" class="btn btn-out btn-sm">✏️</button><button onclick="apagar('docs',${d.id},'${d.num}')" class="btn btn-red btn-sm">🗑️</button>`:''}
-      </td>
-    </tr>`).join('');
-
-  tProps.innerHTML = db.propostas.map(p=>`
-    <tr><td>${p.data}</td><td>${p.cliente}</td><td>${p.assunto}</td><td class="right">${fmt(p.valor)}</td><td>${p.p1}%/${p.p2}%/${p.p3}%</td>
-    <td class="flex"><button onclick="verProposta(${p.id})" class="btn btn-blue btn-sm">Carta</button>${isAdmin()?`<button onclick="editarItem('propostas',${p.id},'Proposta')" class="btn btn-out btn-sm">✏️</button><button onclick="apagar('propostas',${p.id},'Proposta')" class="btn btn-red btn-sm">🗑️</button>`:''}</td></tr>`).join('');
-
-  tContatos.innerHTML = db.contatos.map(c=>`
-    <tr><td>${c.tipo}</td><td>${c.nome}</td><td>${c.nuit||'-'}</td><td>${c.tel||''} ${c.email||''}</td><td>${c.end||'-'}</td>
-    <td class="flex">${isAdmin()?`<button onclick="editarItem('contatos',${c.id},'Contacto')" class="btn btn-out btn-sm">✏️</button><button onclick="apagar('contatos',${c.id},'Contacto')" class="btn btn-red btn-sm">🗑️</button>`:'-'}</td></tr>`).join('');
-
-  coObra.innerHTML = db.obras.map(o=>`<option value="${o.id}">${o.nome}</option>`).join('');
-  mvObra.innerHTML = '<option value="">-- Sem obra --</option>' + db.obras.map(o=>`<option value="${o.id}">${o.nome}</option>`).join('');
-  tObras.innerHTML = db.obras.map(o=>`
-    <tr><td>${o.nome}</td><td>${o.cli}</td><td class="right">${fmt(o.orc)}</td><td class="right">${fmt(o.gasto)}</td><td class="right">${fmt(o.orc-o.gasto)}</td>
-    <td class="flex">${isAdmin()?`<button onclick="editarItem('obras',${o.id},'Obra')" class="btn btn-out btn-sm">✏️</button><button onclick="apagar('obras',${o.id},'Obra')" class="btn btn-red btn-sm">🗑️</button>`:'-'}</td></tr>`).join('');
-
-  mvMat.innerHTML = db.materiais.map(m=>`<option value="${m.id}">${m.cod ? m.cod+' - ' : ''}${m.nome} (${m.qt})</option>`).join('');
-  const dlStock = document.getElementById('listaProdutosStock');
-  if(dlStock){
-    dlStock.innerHTML = db.materiais.map(m=>{
-      const label = m.cod ? `${m.cod} - ${m.nome}` : m.nome;
-      return `<option value="${label}">Preço: ${fmt(m.pr)} | Stock: ${m.qt} ${m.un}</option>`;
-    }).join('');
-  }
-  tStock.innerHTML = db.materiais.map(m=>`
-    <tr><td><b>${m.cod||'-'}</b></td><td>${m.nome}</td><td>${m.un}</td><td class="right">${fmt(m.pr)}</td><td class="right">${m.qt}</td><td class="right">${m.min||0}</td>
-    <td class="flex">${isAdmin()?`<button onclick="editarItem('materiais',${m.id},'Material')" class="btn btn-out btn-sm">✏️</button><button onclick="apagar('materiais',${m.id},'Material')" class="btn btn-red btn-sm">🗑️</button>`:'-'}</td></tr>`).join('');
-
-  txBanco.innerHTML = db.bancos.map((b,i)=>`<option value="${i}">${b.nome} [${b.tipo}]</option>`).join('');
-  listaBancos.innerHTML = db.bancos.map(b=>`
-    <div class="card" style="margin:0">
-      <div class="between"><small><b>${b.tipo}</b></small>${isAdmin()?`<span class="flex"><button onclick="editarItem('bancos',${b.id},'${b.nome}')" class="btn btn-out btn-sm">✏️</button><button onclick="apagar('bancos',${b.id},'${b.nome}')" class="btn btn-red btn-sm">🗑️</button></span>`:''}</div>
-      <div style="font-weight:700;margin-top:4px">${b.nome}</div>
-      <div style="font-size:11px;color:var(--muted)">${b.num||'-'}</div>
-      <h4 style="margin-top:6px">${isAdmin()?fmt(b.saldo):'🔒 Restrito'}</h4>
-      ${isAdmin()?`<small style="color:var(--muted)">PIN: <code>${b.pin}</code></small>`:''}
-    </div>`).join('');
-
-  tFisc.innerHTML = db.fisc.map(f=>`
-    <tr><td>${f.tipo}</td><td>${f.mes}</td><td class="right">${fmt(f.valor)}</td>
-    <td>${f.pago?'<span class="badge b-ok">Pago</span>':'<span class="badge b-warn">Pendente</span>'}</td>
-    <td class="flex">${!f.pago && isAdmin()?`<button onclick="pagarFisc(${f.id})" class="btn btn-green btn-sm">Pagar</button>`:''}${isAdmin()?`<button onclick="editarItem('fisc',${f.id},'Imposto')" class="btn btn-out btn-sm">✏️</button><button onclick="apagar('fisc',${f.id},'Imposto')" class="btn btn-red btn-sm">🗑️</button>`:''}</td></tr>`).join('');
-
-  ptTrab.innerHTML = db.trabs.map(t=>`<option value="${t.id}">${t.nome}</option>`).join('');
-  tTrabs.innerHTML = db.trabs.map(t=>`
-    <tr><td><b>${t.nome}</b></td><td>${t.cargo}</td><td class="right">${fmt(t.sal)}</td><td>${t.via}: ${t.conta}</td><td>${t.user}</td>
-    <td class="flex">${isAdmin()?`<button onclick="editarItem('trabs',${t.id},'Trabalhador')" class="btn btn-out btn-sm">✏️</button><button onclick="apagar('trabs',${t.id},'Trabalhador')" class="btn btn-red btn-sm">🗑️</button>`:'-'}</td></tr>`).join('');
-
-  tFolhas.innerHTML = db.folhas.map(f=>`
-    <tr>
-      <td>${f.mes}</td><td><b>${f.nome}</b></td><td>${f.via}: ${f.conta}</td><td class="right">${fmt(f.base)}</td><td class="right">${fmt(f.inss)}</td>
-      <td class="right">${fmt(f.irps)}</td><td class="right"><b>${fmt(f.liq)}</b></td><td>${f.contaCortada||'---'}</td>
-      <td>${f.pago?'<span class="badge b-ok">Pago</span>':'<span class="badge b-warn">Pendente</span>'}</td>
-      <td class="flex">
-        ${!f.pago?`<button onclick="abrirModalSalarioPin(${f.id})" class="btn btn-green btn-sm">🔐 Pagar (PIN)</button>`:''}
-        <button onclick="verRecibo(${f.id})" class="btn btn-dark btn-sm">Recibo</button>
-        ${isAdmin()?`<button onclick="editarItem('folhas',${f.id},'Folha')" class="btn btn-out btn-sm">✏️</button><button onclick="apagar('folhas',${f.id},'Folha')" class="btn btn-red btn-sm">🗑️</button>`:''}
-      </td>
-    </tr>`).join('');
-
-  tRels.innerHTML = db.rels.map(r=>`
-    <tr><td>${r.data}</td><td>${r.tipo}</td><td><b>${r.tit}</b></td><td>${r.txt}</td><td>${r.autor}</td>
-    <td class="flex">${isAdmin()?`<button onclick="editarItem('rels',${r.id},'Relatório')" class="btn btn-out btn-sm">✏️</button><button onclick="apagar('rels',${r.id},'Relatório')" class="btn btn-red btn-sm">🗑️</button>`:'-'}</td></tr>`).join('');
-
-  tOps.innerHTML = db.operadores.map(o=>`
-    <tr><td>${o.nome}</td><td>${o.user}</td><td><b>${o.pass}</b></td><td><code>${o.codSalario||'-'}</code></td>
-    <td class="flex">${isAdmin()?`<button onclick="editarItem('operadores',${o.id},'Operador')" class="btn btn-out btn-sm">✏️</button><button onclick="apagar('operadores',${o.id},'Operador')" class="btn btn-red btn-sm">🗑️</button>`:'-'}</td></tr>`).join('');
-
-  tAudit.innerHTML = db.auditoria.map(a=>`<tr><td>${a.data}</td><td><b>${a.quem}</b></td><td>${a.acao}</td></tr>`).join('');
-  renderMovs();
-}
-
-pullNuvem(false);
-setInterval(()=>{ if(sessao.role) pullNuvem(false); }, 25000);
-</script>
-</body>
-</html>
+  const cod = prompt('🔐 Digite o seu PIN/Código de Processamento de Salários (diferente do PIN da conta):');
+  if(cod === null) return false;
+  if(cod.
