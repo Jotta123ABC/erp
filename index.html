@@ -79,7 +79,7 @@
       <label>Utilizador do PCA</label>
       <input id="pcaUser" value="pca" style="margin-bottom:8px">
       <label>Senha</label>
-      <input id="pcaPass" type="password" placeholder="Senha do PCA (padrão: jotta123)" onkeydown="if(event.key==='Enter')entrarPCA()">
+      <input id="pcaPass" type="password" placeholder="Senha do PCA" onkeydown="if(event.key==='Enter')entrarPCA()">
       <button type="button" onclick="entrarPCA()" class="btn btn-blue" style="width:100%;margin-top:10px">👑 Entrar como PCA (Controlo Total)</button>
     </div>
 
@@ -300,7 +300,7 @@
         <form onsubmit="addTrab(event)" class="grid-4">
           <input id="trNome" placeholder="Nome" required><input id="trCargo" placeholder="Cargo" required><input id="trSal" type="number" step="0.01" placeholder="Ref. / Base (MT)" required>
           <select id="trVia"><option value="Banco NIB">Banco NIB</option><option value="M-Pesa">M-Pesa</option><option value="e-Mola">e-Mola</option></select>
-          <input id="trConta" placeholder="Conta" required><input id="trUser" placeholder="Utilizador" required><input id="trPass" placeholder="Senha" required><button class="btn btn-blue">➕ Guardar</button>
+          <input id="trConta" placeholder="Conta" required><input id="trUser" placeholder="Utilizador" required><input id="trPass" type="password" placeholder="Senha" required><button class="btn btn-blue">➕ Guardar</button>
         </form>
       </div>
       <div class="card">
@@ -500,7 +500,7 @@ function entrarPCA(){
     sessao={role:'PCA',nome:'PCA',user:u,trabId:null};
     folhaAutorizadaSessao=true;
     iniciarApp();
-  }else alert('Credenciais inválidas. Use pca / jotta123 (ou admin / jotta123).');
+  }else alert('Credenciais inválidas para o PCA.');
 }
 function usarModoOffline(){
   cloudEnabled=false;
@@ -567,7 +567,7 @@ function mudarSenhaFunc(){const n=prompt('Nova senha (mínimo 4 caracteres):');i
 function guardarBackup(){if(!exigirPCA('guardar backup'))return;const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(db,null,2)],{type:'application/json'}));a.download='JottaERP_Backup.json';a.click();}
 function restaurarBackup(){if(!exigirPCA('restaurar backup'))return;const inp=document.createElement('input');inp.type='file';inp.accept='.json,application/json';inp.onchange=e=>{const r=new FileReader();r.onload=ev=>{try{db={...defaultDb(),...JSON.parse(ev.target.result)};normalizarBancos();logAudit('Restaurou backup');salvar();alert('Backup restaurado!');}catch{alert('Ficheiro JSON inválido.');}};r.readAsText(e.target.files[0]);};inp.click();}
 function apagar(lista,id,label){if(!exigirPCA('apagar '+label))return;if(!confirm('Apagar '+label+'?'))return;db[lista]=(db[lista]||[]).filter(x=>x.id!==id);logAudit('Apagou '+label);salvar();}
-function editarItem(lista,id,label){if(!exigirPCA('editar '+label))return;const item=(db[lista]||[]).find(x=>x.id===id);if(!item)return;for(const k in item){if(k==='id'||k==='tid'||k==='itens'||k==='pass'||k==='codSalario')continue;const nv=prompt(`Editar ${label} [${k}]:`,item[k]);if(nv!==null)item[k]=typeof item[k]==='number'?(parseFloat(nv)||0):nv;}logAudit('Editou '+label);salvar();}
+function editarItem(lista,id,label){if(!exigirPCA('editar '+label))return;const item=(db[lista]||[]).find(x=>x.id===id);if(!item)return;for(const k in item){if(k==='id'||k==='tid'||k==='itens'||k==='pass'||k==='codSalario'||k==='pin')continue;const nv=prompt(`Editar ${label} [${k}]:`,item[k]);if(nv!==null)item[k]=typeof item[k]==='number'?(parseFloat(nv)||0):nv;}logAudit('Editou '+label);salvar();}
 function resetSenhaOp(id){
   if(!exigirPCA('alterar senha de utilizador'))return;
   const op=(db.operadores||[]).find(o=>o.id===id);
@@ -589,6 +589,17 @@ function resetPinSalarioOp(id){
   logAudit(`Redefiniu PIN de salários do utilizador ${op.user}`);
   salvar();
   alert('PIN de salários atualizado.');
+}
+function resetPinBanco(id){
+  if(!exigirPCA('alterar PIN da conta'))return;
+  const b=(db.bancos||[]).find(x=>x.id===id);
+  if(!b)return;
+  const novoPin=prompt(`Novo PIN para ${b.nome}:`);
+  if(!novoPin||novoPin.trim().length<4)return alert('O PIN deve ter pelo menos 4 caracteres.');
+  b.pin=novoPin.trim();
+  logAudit(`Redefiniu PIN da conta ${b.nome}`);
+  salvar();
+  alert('PIN da conta atualizado.');
 }
 function addContato(e){e.preventDefault();db.contatos.unshift({id:uid(),tipo:ctTipo.value,nome:ctNome.value.trim(),nuit:ctNuit.value.trim(),tel:ctTel.value.trim(),email:ctEmail.value.trim(),end:ctEnd.value.trim()});logAudit(`Registou ${ctTipo.value}: ${ctNome.value.trim()}`);e.target.reset();salvar();}
 function preencherClienteDoc(){const c=db.contatos.find(x=>x.nome===docClienteSel.value);if(c){docCliente.value=c.nome;docTel.value=c.tel||'';docEmail.value=c.email||'';}}
@@ -686,7 +697,7 @@ function render(){
   listaProdutosStock.innerHTML=db.materiais.map(m=>`<option value="${m.cod?m.cod+' - '+m.nome:m.nome}">${fmt(m.pr)}</option>`).join('');
   tStock.innerHTML=db.materiais.map(m=>`<tr><td><b>${m.cod||'-'}</b></td><td>${m.nome}</td><td>${m.un}</td><td class="right">${fmt(m.pr)}</td><td class="right">${m.qt}</td><td class="right">${m.min||0}</td><td class="flex">${isPCA()?`<button onclick="editarItem('materiais',${m.id},'Mat')" class="btn btn-out btn-sm">✏️</button><button onclick="apagar('materiais',${m.id},'Mat')" class="btn btn-red btn-sm">🗑️</button>`:''}</td></tr>`).join('');
   txBanco.innerHTML=db.bancos.map((b,i)=>`<option value="${i}">${b.nome}</option>`).join('');
-  listaBancos.innerHTML=db.bancos.map(b=>`<div class="card" style="margin:0"><b>${b.nome}</b><br><small>${b.num||'-'}</small><h4>${verFin?fmt(b.saldo):'🔒'}</h4>${isPCA()?`<small>PIN: <code>••••</code></small>`:''}</div>`).join('');
+  listaBancos.innerHTML=db.bancos.map(b=>`<div class="card" style="margin:0"><b>${b.nome}</b><br><small>${b.num||'-'}</small><h4>${verFin?fmt(b.saldo):'🔒'}</h4>${isPCA()?`<button onclick="resetPinBanco(${b.id})" class="btn btn-out btn-sm" style="margin-top:6px">🔐 Alterar PIN</button>`:''}</div>`).join('');
   tFisc.innerHTML=db.fisc.map(f=>`<tr><td>${f.tipo}</td><td>${f.mes}</td><td class="right">${fmt(f.valor)}</td><td>${f.pago?'Pago':'Pendente'}</td><td>${!f.pago&&isPCA()?`<button onclick="pagarFisc(${f.id})" class="btn btn-green btn-sm">Pagar</button>`:''}</td></tr>`).join('');
   const opTrab=db.trabs.map(t=>`<option value="${t.id}">${t.nome}</option>`).join('');
   ptTrab.innerHTML=opTrab;trbTrab.innerHTML=opTrab;
@@ -703,3 +714,10 @@ setInterval(()=>{if(sessao.role&&cloudEnabled)pullNuvem(false);},25000);
 </body>
 </html>
 ```[cite: 1]
+
+### Verificação
+1. Abra o novo `index.html` guardado no disco (evite abrir cópias antigas como `index (2).html`).
+2. Entre como **PCA** (`pca`) e confirme que em **Bancos, Carteiras & INSS** não existe texto de PIN visível nos cartões, apenas o botão **🔐 Alterar PIN**.
+3. Em **Equipa & Auditoria**, confirme que *Senha* aparece como `••••` e *PIN Sal.* como `•••`.
+
+Para segurança real de credenciais (evitar que senhas e PINs fiquem em `localStorage` ou na tabela `jotta_sync` do [Supabase](http://192.168.1.108/)), o passo seguinte indicado é mover a autenticação e a validação de PINs para funções/backend no servidor.
